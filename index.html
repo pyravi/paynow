@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="hi">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>MJ Secure Pay – Credit Card Bill Payment &amp; Transfer Services, Karol Bagh</title>
+    <meta name="claude:search"
+        content="Bilingual Hindi and English landing page for MJ Secure Pay, a Karol Bagh, Delhi service for credit card bill payment and card transfer requests. Visitors switch language, pick a service, see whether the office is open now and send a request to WhatsApp or email. White and green fintech look with automatic dark mode.">
+    <style>
+        :root {
+            --bg: #f6f9f8;
+            --card: #fff;
+            --ink: #0d2538;
+            --mute: #4f6376;
+            --line: #d9e4e1;
+            --brand: #0b7a5c;
+            --brand-2: #095f48;
+            --on: #fff;
+            --soft: #e3f3ed;
+            --gold: #b7791f;
+            --navy: #0d2538;
+            --err: #b42318;
+            --ok: #0b7a5c;
+            --f: system-ui, -apple-system, "Segoe UI", "Noto Sans Devanagari", "Nirmala UI", "Mangal", Roboto, sans-serif;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+            color-scheme: light
+        }
+
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #0a141d;
+                --card: #122230;
+                --ink: #e9f1f5;
+                --mute: #a2b5c5;
+                --line: #223646;
+                --brand: #34d3a0;
+                --brand-2: #5fe0b8;
+                --on: #06231a;
+                --soft: #12342f;
+                --gold: #f2b24c;
+                --navy: #0a1a27;
+                --err: #ff8a80;
+                --ok: #34d3a0;
+                color-scheme: dark
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #0a141d;
+            --card: #122230;
+            --ink: #e9f1f5;
+            --mute: #a2b5c5;
+            --line: #223646;
+            --brand: #34d3a0;
+            --brand-2: #5fe0b8;
+            --on: #06231a;
+            --soft: #12342f;
+            --gold: #f2b24c;
+            --navy: #0a1a27;
+            --err: #ff8a80;
+            --ok: #34d3a0;
+            color-scheme: dark
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: calc(76px + env(safe-area-inset-top, 0px))
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px/1.65 var(--f);
+            -webkit-text-size-adjust: 100%
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0 0 auto;
+            height: env(safe-area-inset-top, 0px);
+            background: var(--card);
+            z-index: 30
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        h1,
+        h2,
+        h3 {
+            line-height: 1.25;
+            margin: 0 0 .5em;
+            font-weight: 700
+        }
+
+        h1 {
+            font-size: clamp(1.9rem, 5.2vw, 3.1rem);
+            letter-spacing: -.01em
+        }
+
+        h2 {
+            font-size: clamp(1.4rem, 3.2vw, 2rem)
+        }
+
+        h3 {
+            font-size: 1.05rem
+        }
+
+        p {
+            margin: 0 0 1em
+        }
+
+        .w {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding: 0 18px
+        }
+
+        .i {
+            width: 1.2em;
+            height: 1.2em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex: none;
+            vertical-align: -.2em
+        }
+
+        .top {
+            background: var(--navy);
+            color: #e8f4f0;
+            font-size: .85rem;
+            padding: 7px 0
+        }
+
+        .top .w {
+            display: flex;
+            justify-content: center;
+            gap: 6px 18px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        .dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #9aa8b4;
+            margin-right: 6px
+        }
+
+        .dot.on {
+            background: #34d3a0;
+            box-shadow: 0 0 0 3px rgba(52, 211, 160, .25)
+        }
+
+        header {
+            position: sticky;
+            top: env(safe-area-inset-top, 0px);
+            z-index: 20;
+            background: var(--card);
+            border-bottom: 1px solid var(--line)
+        }
+
+        .bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            height: 66px
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-right: auto
+        }
+
+        .logo svg {
+            width: 42px;
+            height: 42px;
+            flex: none
+        }
+
+        .logo span {
+            font-weight: 800;
+            letter-spacing: .03em;
+            font-size: 1.05rem;
+            line-height: 1.1
+        }
+
+        .logo span i {
+            font-style: normal;
+            color: var(--brand)
+        }
+
+        .logo small {
+            display: block;
+            font-weight: 500;
+            font-size: .68rem;
+            letter-spacing: 0;
+            color: var(--mute);
+            margin-top: 2px
+        }
+
+        .links {
+            display: flex;
+            gap: 2px
+        }
+
+        .links a {
+            padding: 8px 11px;
+            border-radius: 8px;
+            color: var(--mute);
+            font-size: .93rem;
+            font-weight: 500
+        }
+
+        .links a:hover {
+            background: var(--soft);
+            color: var(--ink)
+        }
+
+        .lang {
+            display: inline-flex;
+            border: 1.5px solid var(--line);
+            border-radius: 10px;
+            overflow: hidden
+        }
+
+        .lang button {
+            font: 600 .85rem var(--f);
+            padding: 8px 12px;
+            min-height: 40px;
+            border: 0;
+            background: none;
+            color: var(--mute);
+            cursor: pointer
+        }
+
+        .lang button[aria-pressed=true] {
+            background: var(--brand);
+            color: var(--on)
+        }
+
+        .thm {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            flex: none;
+            border: 1.5px solid var(--line);
+            border-radius: 10px;
+            background: none;
+            color: var(--ink);
+            cursor: pointer;
+            font-size: 1.1rem
+        }
+
+        .thm:hover {
+            background: var(--soft)
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font: 600 .98rem var(--f);
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: 1.5px solid var(--brand);
+            background: var(--brand);
+            color: var(--on);
+            cursor: pointer;
+            min-height: 46px
+        }
+
+        .btn:hover {
+            background: var(--brand-2);
+            border-color: var(--brand-2)
+        }
+
+        .btn.o {
+            background: none;
+            color: var(--brand)
+        }
+
+        .btn.o:hover {
+            background: var(--soft)
+        }
+
+        .btn.s {
+            padding: 8px 14px;
+            min-height: 40px;
+            font-size: .9rem
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 2px
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            gap: 40px;
+            align-items: center;
+            padding: 52px 0 40px
+        }
+
+        .tag {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            background: var(--soft);
+            color: var(--brand);
+            border-radius: 99px;
+            padding: 5px 13px;
+            font-size: .85rem;
+            font-weight: 600;
+            margin-bottom: 16px
+        }
+
+        .lead {
+            font-size: 1.08rem;
+            color: var(--mute);
+            max-width: 52ch
+        }
+
+        .acts {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 22px 0
+        }
+
+        .vis {
+            padding: 10px
+        }
+
+        .cc {
+            aspect-ratio: 1.586;
+            max-width: 380px;
+            margin: 0 auto;
+            border-radius: 18px;
+            padding: 22px;
+            color: #eafaf4;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #0d2538 0%, #0b7a5c 100%);
+            box-shadow: 0 18px 40px -18px rgba(11, 60, 70, .55);
+            transform: rotate(-3deg)
+        }
+
+        .chip {
+            width: 42px;
+            height: 30px;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #f7d98b, #c9962e)
+        }
+
+        .cc .n {
+            font-size: 1.15rem;
+            letter-spacing: .18em
+        }
+
+        .cc .r {
+            display: flex;
+            justify-content: space-between;
+            font-size: .78rem;
+            opacity: .9
+        }
+
+        .flow {
+            max-width: 340px;
+            margin: -26px auto 0;
+            position: relative;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: grid;
+            gap: 8px;
+            box-shadow: 0 10px 24px -16px rgba(0, 0, 0, .4);
+            font-size: .88rem
+        }
+
+        .flow div {
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .flow .i {
+            color: var(--brand)
+        }
+
+        .trust {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            padding-bottom: 40px
+        }
+
+        .trust div {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: .9rem;
+            font-weight: 500
+        }
+
+        .trust .i {
+            color: var(--brand);
+            font-size: 1.3rem
+        }
+
+        section {
+            padding: 52px 0
+        }
+
+        .alt {
+            background: var(--card);
+            border-block: 1px solid var(--line)
+        }
+
+        .sec-h {
+            max-width: 60ch;
+            margin-bottom: 28px
+        }
+
+        .sec-h p {
+            color: var(--mute)
+        }
+
+        .grid {
+            display: grid;
+            gap: 14px
+        }
+
+        .g5 {
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr))
+        }
+
+        .g4 {
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))
+        }
+
+        .svc {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            text-align: left;
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 18px;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+            transition: border-color .15s, transform .15s
+        }
+
+        .svc:hover {
+            border-color: var(--brand);
+            transform: translateY(-2px)
+        }
+
+        .ic {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: var(--soft);
+            color: var(--brand);
+            font-size: 1.2rem;
+            margin-bottom: 6px
+        }
+
+        .svc p {
+            margin: 0;
+            color: var(--mute);
+            font-size: .9rem
+        }
+
+        .svc em {
+            font-style: normal;
+            color: var(--brand);
+            font-weight: 600;
+            font-size: .88rem;
+            margin-top: auto;
+            padding-top: 8px
+        }
+
+        .steps {
+            counter-reset: s
+        }
+
+        .step {
+            position: relative;
+            padding: 18px 18px 18px 64px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--card)
+        }
+
+        .step::before {
+            counter-increment: s;
+            content: counter(s);
+            position: absolute;
+            left: 16px;
+            top: 16px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: var(--brand);
+            color: var(--on);
+            font-weight: 700
+        }
+
+        .step p,
+        .why p {
+            margin: 0;
+            color: var(--mute);
+            font-size: .92rem
+        }
+
+        .why {
+            display: flex;
+            gap: 12px
+        }
+
+        .why .ic {
+            margin: 0;
+            flex: none
+        }
+
+        .two {
+            display: grid;
+            grid-template-columns: .8fr 1.2fr;
+            gap: 28px;
+            align-items: start
+        }
+
+        .box {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 22px
+        }
+
+        .ct {
+            display: grid;
+            gap: 14px;
+            margin-top: 18px
+        }
+
+        .ct>div {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start
+        }
+
+        .ct .ic {
+            margin: 0;
+            flex: none;
+            width: 38px;
+            height: 38px
+        }
+
+        .ct small {
+            display: block;
+            color: var(--mute)
+        }
+
+        .ct a {
+            font-weight: 600
+        }
+
+        .cp {
+            margin-left: 8px;
+            font: 500 .8rem var(--f);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: none;
+            color: var(--mute);
+            padding: 2px 8px;
+            cursor: pointer
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: .9rem;
+            margin: 0 0 5px
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            font: inherit;
+            padding: 11px 12px;
+            border: 1.5px solid var(--line);
+            border-radius: 10px;
+            background: var(--bg);
+            color: var(--ink)
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--brand);
+            outline: none;
+            box-shadow: 0 0 0 3px var(--soft)
+        }
+
+        .row2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        .f {
+            margin-bottom: 14px
+        }
+
+        .qa {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 8px
+        }
+
+        .qa button {
+            font: 500 .82rem var(--f);
+            padding: 4px 11px;
+            border: 1px solid var(--line);
+            border-radius: 99px;
+            background: var(--card);
+            color: var(--ink);
+            cursor: pointer
+        }
+
+        .qa button:hover {
+            border-color: var(--brand);
+            color: var(--brand)
+        }
+
+        .warn {
+            display: flex;
+            gap: 10px;
+            background: var(--soft);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: .88rem;
+            margin-bottom: 16px
+        }
+
+        .warn .i {
+            color: var(--gold);
+            margin-top: 2px
+        }
+
+        #err {
+            color: var(--err);
+            font-size: .9rem;
+            min-height: 1.4em;
+            margin: 0 0 8px
+        }
+
+        details {
+            border-bottom: 1px solid var(--line);
+            padding: 14px 0
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: 600
+        }
+
+        details p {
+            margin: 8px 0 0;
+            color: var(--mute)
+        }
+
+        footer {
+            background: var(--navy);
+            color: #b9ccd8;
+            padding: 30px 0 96px;
+            font-size: .88rem
+        }
+
+        footer .w {
+            display: grid;
+            gap: 10px
+        }
+
+        footer b {
+            color: #fff
+        }
+
+        .mb {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 25;
+            display: none;
+            gap: 8px;
+            padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+            background: var(--card);
+            border-top: 1px solid var(--line)
+        }
+
+        .mb .btn {
+            flex: 1;
+            padding: 10px 8px;
+            min-height: 44px;
+            font-size: .9rem
+        }
+
+        #toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+            transform: translateX(-50%);
+            background: var(--navy);
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: .9rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .2s;
+            z-index: 40;
+            max-width: 90vw
+        }
+
+        #toast.on {
+            opacity: 1
+        }
+
+        @media(max-width:860px) {
+
+            .hero,
+            .two {
+                grid-template-columns: 1fr
+            }
+
+            .links {
+                display: none
+            }
+
+            .mb {
+                display: flex
+            }
+
+            .hero {
+                padding-top: 32px
+            }
+        }
+
+        @media(max-width:520px) {
+            .row2 {
+                grid-template-columns: 1fr
+            }
+
+            .logo small {
+                display: none
+            }
+
+            .logo span {
+                font-size: .95rem
+            }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            * {
+                transition: none !important;
+                scroll-behavior: auto !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="shield" viewBox="0 0 24 24">
+            <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
+            <path d="M8.5 12l2.5 2.5 4.5-5" />
+        </symbol>
+        <symbol id="phone" viewBox="0 0 24 24">
+            <path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" />
+        </symbol>
+        <symbol id="mail" viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="M3 7l9 6 9-6" />
+        </symbol>
+        <symbol id="pin" viewBox="0 0 24 24">
+            <path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z" />
+            <circle cx="12" cy="10" r="2.5" />
+        </symbol>
+        <symbol id="clock" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+        </symbol>
+        <symbol id="card" viewBox="0 0 24 24">
+            <rect x="2" y="5" width="20" height="14" rx="2" />
+            <path d="M2 10h20" />
+        </symbol>
+        <symbol id="bill" viewBox="0 0 24 24">
+            <path d="M6 3h9l4 4v14H6z" />
+            <path d="M14 3v5h5M9 13h7M9 17h5" />
+        </symbol>
+        <symbol id="bank" viewBox="0 0 24 24">
+            <path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18" />
+        </symbol>
+        <symbol id="swap" viewBox="0 0 24 24">
+            <path d="M4 8h14l-3-3M20 16H6l3 3" />
+        </symbol>
+        <symbol id="loop" viewBox="0 0 24 24">
+            <path d="M20 11a8 8 0 00-14-4L4 9M4 4v5h5M4 13a8 8 0 0014 4l2-2M20 20v-5h-5" />
+        </symbol>
+        <symbol id="wallet" viewBox="0 0 24 24">
+            <path d="M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2zM3 7l12-3v3M17 14h2" />
+        </symbol>
+        <symbol id="wa" viewBox="0 0 24 24">
+            <path d="M4 20l1.5-4.5A8 8 0 118 18.5z" />
+            <path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1-1.5-2-1-.8.8c-.8-.4-1.5-1.1-1.9-1.9l.8-.8-1-2z" />
+        </symbol>
+        <symbol id="bolt" viewBox="0 0 24 24">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7z" />
+        </symbol>
+        <symbol id="user" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c1-4 4-6 8-6s7 2 8 6" />
+        </symbol>
+        <symbol id="tag" viewBox="0 0 24 24">
+            <path d="M3 12V4h8l10 10-8 8z" />
+            <circle cx="7.5" cy="8.5" r="1.2" />
+        </symbol>
+        <symbol id="alert" viewBox="0 0 24 24">
+            <path d="M12 3l10 18H2z" />
+            <path d="M12 10v5M12 18v.5" />
+        </symbol>
+        <symbol id="lock" viewBox="0 0 24 24">
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            <path d="M8 11V8a4 4 0 018 0v3" />
+        </symbol>
+        <symbol id="sun" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" />
+        </symbol>
+        <symbol id="moon" viewBox="0 0 24 24">
+            <path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" />
+        </symbol>
+        <symbol id="mon" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="12" rx="2" />
+            <path d="M8 20h8M12 16v4" />
+        </symbol>
+        <symbol id="logo" viewBox="0 0 48 48">
+            <rect width="48" height="48" rx="12" fill="#0d2538" />
+            <rect x=".75" y=".75" width="46.5" height="46.5" rx="11.3" fill="none" stroke="#34d3a0" stroke-opacity=".45"
+                stroke-width="1.5" />
+            <path d="M24 8l13 5v10c0 8-5.5 13-13 15-7.5-2-13-7-13-15V13z" fill="#0b9a74" />
+            <path d="M17 24.5l5 5 9.5-11" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"
+                stroke-linejoin="round" />
+        </symbol>
+    </svg>
+
+    <div class="top">
+        <div class="w"><span data-t="top"></span><span><i class="dot" id="dot"></i><b id="open"></b></span></div>
+    </div>
+    <header>
+        <div class="w bar">
+            <a class="logo" href="#top" aria-label="MJ Secure Pay"><svg>
+                    <use href="#logo" />
+                </svg><span>MJ SECURE <i>PAY</i><small data-t="sub"></small></span></a>
+            <nav class="links"><a href="#services" data-t="n1"></a><a href="#how" data-t="n2"></a><a href="#contact"
+                    data-t="n3"></a><a href="#faq" data-t="n4"></a></nav>
+            <button class="thm" id="thm" type="button"></button>
+            <div class="lang" role="group" aria-label="Language"><button type="button" data-l="hi">हिं</button><button
+                    type="button" data-l="en">EN</button></div>
+            <a class="btn s" href="tel:9783106131" style="display:var(--cd,inline-flex)"><svg class="i">
+                    <use href="#phone" />
+                </svg><span data-t="call"></span></a>
+        </div>
+    </header>
+
+    <main id="top">
+        <div class="w hero">
+            <div>
+                <span class="tag"><svg class="i">
+                        <use href="#lock" />
+                    </svg><span data-t="tag"></span></span>
+                <h1><span data-t="h1a"></span> <span style="color:var(--brand)" data-t="h1b"></span></h1>
+                <p class="lead" data-t="lead"></p>
+                <div class="acts"><a class="btn" href="#contact"><svg class="i">
+                            <use href="#wa" />
+                        </svg><span data-t="cta1"></span></a><a class="btn o" href="#services" data-t="cta2"></a></div>
+            </div>
+            <div class="vis" aria-hidden="true">
+                <div class="cc">
+                    <div style="display:flex;justify-content:space-between;align-items:center"><span
+                            class="chip"></span><svg class="i" style="width:1.6em;height:1.6em">
+                            <use href="#shield" />
+                        </svg></div>
+                    <div class="n">•••• •••• •••• ••••</div>
+                    <div class="r"><span>MJ SECURE PAY</span><span>Card Services</span></div>
+                </div>
+                <div class="flow">
+                    <div><svg class="i">
+                            <use href="#user" />
+                        </svg><span data-t="fl1"></span></div>
+                    <div><svg class="i">
+                            <use href="#tag" />
+                        </svg><span data-t="fl2"></span></div>
+                    <div><svg class="i">
+                            <use href="#shield" />
+                        </svg><span data-t="fl3"></span></div>
+                </div>
+            </div>
+        </div>
+        <div class="w trust">
+            <div><svg class="i">
+                    <use href="#tag" />
+                </svg><span data-t="tr1"></span></div>
+            <div><svg class="i">
+                    <use href="#lock" />
+                </svg><span data-t="tr2"></span></div>
+            <div><svg class="i">
+                    <use href="#pin" />
+                </svg><span data-t="tr3"></span></div>
+            <div><svg class="i">
+                    <use href="#clock" />
+                </svg><span data-t="tr4"></span></div>
+        </div>
+
+        <section id="services" class="alt">
+            <div class="w">
+                <div class="sec-h">
+                    <h2 data-t="svh"></h2>
+                    <p data-t="svp"></p>
+                </div>
+                <div class="grid g5" id="svc"></div>
+            </div>
+        </section>
+
+        <section id="how">
+            <div class="w">
+                <div class="sec-h">
+                    <h2 data-t="hw"></h2>
+                </div>
+                <div class="grid g4 steps" id="steps"></div>
+            </div>
+        </section>
+
+        <section class="alt">
+            <div class="w">
+                <div class="sec-h">
+                    <h2 data-t="wh"></h2>
+                </div>
+                <div class="grid g4" id="why"></div>
+            </div>
+        </section>
+
+        <section id="contact">
+            <div class="w two">
+                <div>
+                    <h2 data-t="cth"></h2>
+                    <p style="color:var(--mute)" data-t="ctp"></p>
+                    <div class="ct">
+                        <div><span class="ic"><svg class="i">
+                                    <use href="#phone" />
+                                </svg></span><span><small data-t="lp"></small><a href="tel:9783106131">+91 97831
+                                    06131</a><button class="cp" data-c="9783106131" type="button">Copy</button></span>
+                        </div>
+                        <div><span class="ic"><svg class="i">
+                                    <use href="#mail" />
+                                </svg></span><span><small data-t="lm"></small><a
+                                    href="mailto:mjsecurepay@gmail.com">mjsecurepay@gmail.com</a><button class="cp"
+                                    data-c="mjsecurepay@gmail.com" type="button">Copy</button></span></div>
+                        <div><span class="ic"><svg class="i">
+                                    <use href="#pin" />
+                                </svg></span><span><small data-t="la"></small>Karol Bagh, Delhi NCR</span></div>
+                        <div><span class="ic"><svg class="i">
+                                    <use href="#clock" />
+                                </svg></span><span><small data-t="lt"></small><span data-t="hrs"></span></span></div>
+                    </div>
+                </div>
+                <div class="box">
+                    <h3 style="font-size:1.2rem" data-t="fh"></h3>
+                    <div class="warn"><svg class="i">
+                            <use href="#alert" />
+                        </svg><span data-t="warn"></span></div>
+                    <form id="fm" novalidate>
+                        <div class="f"><label for="n" data-t="f1"></label><input id="n" autocomplete="name" data-p="p1">
+                        </div>
+                        <div class="row2">
+                            <div class="f"><label for="p" data-t="f2"></label><input id="p" type="tel"
+                                    inputmode="numeric" maxlength="10" autocomplete="tel-national" data-p="p2"></div>
+                            <div class="f"><label for="e" data-t="f3"></label><input id="e" type="email"
+                                    autocomplete="email" placeholder="name@gmail.com"></div>
+                        </div>
+                        <div class="row2">
+                            <div class="f"><label for="s" data-t="f4"></label><select id="s"></select></div>
+                            <div class="f"><label for="a" data-t="f5"></label><input id="a" type="number"
+                                    inputmode="numeric" min="0" placeholder="25000">
+                                <div class="qa" id="qa"></div>
+                            </div>
+                        </div>
+                        <div class="f"><label for="m" data-t="f6"></label><textarea id="m" rows="3"
+                                data-p="p6"></textarea></div>
+                        <p id="err" role="alert"></p>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" id="bw"><svg
+                                    class="i">
+                                    <use href="#wa" />
+                                </svg><span data-t="bw"></span></button><button class="btn o" type="button" id="be"><svg
+                                    class="i">
+                                    <use href="#mail" />
+                                </svg><span data-t="be"></span></button></div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section id="faq" class="alt">
+            <div class="w" style="max-width:760px">
+                <h2 data-t="fq"></h2>
+                <div id="faqs"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="w">
+            <div><b>MJ SECURE PAY</b> · Karol Bagh, Delhi NCR · 9783106131 · mjsecurepay@gmail.com</div>
+            <div data-t="disc"></div>
+            <div>© 2026 MJ Secure Pay</div>
+        </div>
+    </footer>
+
+    <div class="mb"><a class="btn o" href="tel:9783106131"><svg class="i">
+                <use href="#phone" />
+            </svg><span data-t="call"></span></a><a class="btn" href="https://wa.me/919783106131" target="_blank"
+            rel="noopener"><svg class="i">
+                <use href="#wa" />
+            </svg>WhatsApp</a><a class="btn o" href="#contact"><span data-t="req"></span></a></div>
+    <div id="toast" role="status"></div>
+
+    <script>
+        var T = {
+            hi: {
+                top: "करोल बाग, दिल्ली NCR", sub: "Fintech & Credit Card Solutions", n1: "सेवाएं", n2: "प्रक्रिया", n3: "संपर्क", n4: "FAQ", call: "कॉल करें", tag: "गोपनीय और भरोसेमंद सहायता", h1a: "क्रेडिट कार्ड बिल पेमेंट व ट्रांसफर की", h1b: "आसान सेवा", lead: "अपनी सेवा चुनें, विवरण भरें और रिक्वेस्ट सीधे हमारे WhatsApp पर भेजें। शुल्क पहले बताया जाता है, उसके बाद ही प्रोसेस शुरू होता है।", cta1: "रिक्वेस्ट भेजें", cta2: "सेवाएं देखें", fl1: "रिक्वेस्ट प्राप्त", fl2: "शुल्क की जानकारी", fl3: "प्रोसेस पूरा", tr1: "काम से पहले शुल्क की जानकारी", tr2: "कार्ड नंबर, CVV, OTP कभी नहीं मांगते", tr3: "करोल बाग में कार्यालय", tr4: "सोम–शनि, 10 AM – 8 PM", svh: "हमारी प्रमुख सेवाएं", svp: "सेवा पर टैप करें, फॉर्म में वह अपने-आप चुन ली जाएगी।", go: "रिक्वेस्ट करें →", hw: "प्रक्रिया सिर्फ 3 कदम में", wh: "हमें क्यों चुनें", cth: "संपर्क जानकारी", ctp: "फॉर्म भरकर WhatsApp या ईमेल से भेजें, या सीधे संपर्क करें।", lp: "फोन / WhatsApp", lm: "ईमेल", la: "कार्यालय", lt: "कार्य समय", hrs: "सोम–शनि: 10:00 AM – 8:00 PM", fh: "ग्राहक विवरण दर्ज करें", warn: "फॉर्म या मैसेज में कभी भी कार्ड नंबर, CVV, PIN या OTP न लिखें।", f1: "पूरा नाम *", f2: "मोबाइल नंबर *", f3: "ईमेल", f4: "सेवा *", f5: "राशि (₹)", f6: "अतिरिक्त संदेश", p1: "उदा. राहुल शर्मा", p2: "10 अंकों का नंबर", p6: "अपनी आवश्यकता लिखें", bw: "WhatsApp पर भेजें", be: "ईमेल से भेजें", req: "रिक्वेस्ट", fq: "अक्सर पूछे जाने वाले सवाल", disc: "सेवाएं संबंधित बैंक/कार्ड नेटवर्क की शर्तों और लागू नियमों के अधीन हैं। उपलब्धता और शुल्क रिक्वेस्ट के अनुसार बदल सकते हैं।", pick: "सेवा चुनें", oth: "अन्य (Other Inquiry)", open: "अभी खुला है", shut: "अभी बंद है, अगले कार्य दिवस पर जवाब", e1: "कृपया अपना नाम लिखें।", e2: "कृपया 10 अंकों का सही मोबाइल नंबर लिखें।", e3: "कृपया सेवा चुनें।", e4: "संदेश में कार्ड नंबर न लिखें। कृपया उसे हटाएं।", cop: "कॉपी हो गया", sel: "चुना गया",
+                sv: ["समय पर और सुरक्षित क्रेडिट कार्ड बिल भुगतान।", "कार्ड से बैंक खाते में ट्रांसफर की रिक्वेस्ट।", "एक कार्ड से दूसरे कार्ड में भुगतान ट्रांसफर।", "बिलिंग साइकिल और कैश फ्लो को मैनेज करने में सहायता।", "अमेरिकन एक्सप्रेस कार्ड के विशेष विकल्प।"],
+                st: [["रिक्वेस्ट भेजें", "फॉर्म भरें या सीधे WhatsApp करें।"], ["शुल्क जानें", "हमारी टीम राशि और शुल्क की पुष्टि करती है।"], ["सहायता पूरी", "आपकी सहमति के बाद ही प्रोसेस शुरू होता है।"]],
+                wy: [["shield", "गोपनीय प्रक्रिया", "आपका विवरण केवल आपकी रिक्वेस्ट के लिए इस्तेमाल होता है।"], ["bolt", "त्वरित जवाब", "कार्य समय में जल्दी प्रतिक्रिया।"], ["tag", "पारदर्शी शुल्क", "काम शुरू होने से पहले शुल्क की जानकारी।"], ["user", "पर्सनल सपोर्ट", "करोल बाग टीम से सीधी बात।"]],
+                fa: [["शुल्क कितना लगता है?", "शुल्क सेवा और राशि के अनुसार अलग होता है। प्रोसेस शुरू करने से पहले आपको शुल्क बता दिया जाता है।"], ["मुझे कौन-सी जानकारी भेजनी चाहिए?", "सिर्फ नाम, मोबाइल नंबर, सेवा और राशि। कार्ड नंबर, CVV, PIN या OTP कभी न भेजें।"], ["कार्य समय क्या है?", "सोमवार से शनिवार, सुबह 10:00 से शाम 8:00 बजे तक। रविवार की रिक्वेस्ट अगले कार्य दिवस पर देखी जाती हैं।"], ["क्या हर कार्ड पर हर सेवा मिलती है?", "नहीं। उपलब्धता कार्ड जारी करने वाले बैंक और नेटवर्क की शर्तों पर निर्भर करती है। रिक्वेस्ट भेजकर पुष्टि कर लें।"]],
+                msg: ["नई रिक्वेस्ट", "नाम", "मोबाइल", "ईमेल", "सेवा", "राशि", "संदेश", "नहीं दिया", "उल्लेख नहीं", "कोई संदेश नहीं", "वेबसाइट फॉर्म से भेजा गया"]
+            },
+            en: {
+                top: "Karol Bagh, Delhi NCR", sub: "Fintech & Credit Card Solutions", n1: "Services", n2: "How it works", n3: "Contact", n4: "FAQ", call: "Call", tag: "Confidential, dependable support", h1a: "Credit card bill payment and transfers,", h1b: "made simple", lead: "Choose a service, fill in your details and send the request straight to our WhatsApp. We tell you the fee first, and only start once you agree.", cta1: "Send a request", cta2: "View services", fl1: "Request received", fl2: "Fee confirmed", fl3: "Done", tr1: "Fee told before we start", tr2: "We never ask for card number, CVV or OTP", tr3: "Office in Karol Bagh", tr4: "Mon–Sat, 10 AM – 8 PM", svh: "Our main services", svp: "Tap a service and it is selected in the form for you.", go: "Request this →", hw: "Just 3 steps", wh: "Why choose us", cth: "Contact", ctp: "Send the form by WhatsApp or email, or reach us directly.", lp: "Phone / WhatsApp", lm: "Email", la: "Office", lt: "Working hours", hrs: "Mon–Sat: 10:00 AM – 8:00 PM", fh: "Your details", warn: "Never write your card number, CVV, PIN or OTP in the form or message.", f1: "Full name *", f2: "Mobile number *", f3: "Email", f4: "Service *", f5: "Amount (₹)", f6: "Additional message", p1: "e.g. Rahul Sharma", p2: "10-digit number", p6: "Tell us what you need", bw: "Send on WhatsApp", be: "Send by email", req: "Request", fq: "Frequently asked questions", disc: "Services are subject to the terms of the relevant bank or card network and applicable rules. Availability and fees may vary by request.", pick: "Choose a service", oth: "Other inquiry", open: "Open now", shut: "Closed now, we reply next working day", e1: "Please enter your name.", e2: "Please enter a valid 10-digit mobile number.", e3: "Please choose a service.", e4: "Please remove any card number from the message.", cop: "Copied", sel: "selected",
+                sv: ["Timely, secure credit card bill payments.", "Requests to transfer from card to bank account.", "Transfer a payment from one card to another.", "Help managing billing cycles and cash flow.", "Special options for American Express cards."],
+                st: [["Send a request", "Fill in the form or message us on WhatsApp."], ["Know the fee", "Our team confirms the amount and the fee."], ["Done", "We only start after you agree."]],
+                wy: [["shield", "Confidential process", "Your details are used only for your request."], ["bolt", "Quick replies", "Fast response during working hours."], ["tag", "Transparent fees", "The fee is shared before work starts."], ["user", "Personal support", "Talk directly to the Karol Bagh team."]],
+                fa: [["How much is the fee?", "It depends on the service and the amount. We tell you the fee before we start."], ["What should I send?", "Only your name, mobile number, service and amount. Never send a card number, CVV, PIN or OTP."], ["What are the working hours?", "Monday to Saturday, 10:00 AM to 8:00 PM. Sunday requests are handled the next working day."], ["Is every service available on every card?", "No. It depends on the terms of the card’s issuing bank and network. Send a request and we will confirm."]],
+                msg: ["New request", "Name", "Mobile", "Email", "Service", "Amount", "Message", "Not given", "Not stated", "No message", "Sent from the website form"]
+            }
+        };
+        var V = [["Credit Card Bill Payment", "bill"], ["Card-to-Bank Transfer", "bank"], ["Card-to-Card Transfer", "swap"], ["Credit Card Rotation", "loop"], ["Amex Card Withdrawal", "wallet"]];
+        var $ = function (i) { return document.getElementById(i) }, lang = "hi";
+        var ic = function (n) { return '<svg class="i"><use href="#' + n + '"/></svg>' };
+        try { lang = localStorage.getItem("mjl") || "hi" } catch (x) { }
+        $("s").innerHTML = '<option value="" data-t="pick"></option>' + V.map(function (v) { return '<option>' + v[0] + '</option>' }).join("") + '<option value="Other" data-t="oth"></option>';
+        $("qa").innerHTML = [10000, 25000, 50000, 100000].map(function (v) { return '<button type="button" data-v="' + v + '">₹' + v.toLocaleString("en-IN") + '</button>' }).join("");
+        $("qa").onclick = function (e) { var b = e.target.closest("button"); if (b) $("a").value = b.dataset.v };
+        function isOpen() { try { var p = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", weekday: "short", hour: "numeric", hour12: false }).formatToParts(new Date()), d = "", h = 0; p.forEach(function (x) { if (x.type == "weekday") d = x.value; if (x.type == "hour") h = +x.value }); return d != "Sun" && h >= 10 && h < 20 } catch (x) { return false } }
+        function render() {
+            var t = T[lang]; document.documentElement.lang = lang;
+            document.querySelectorAll("[data-t]").forEach(function (e) { e.textContent = t[e.dataset.t] });
+            document.querySelectorAll("[data-p]").forEach(function (e) { e.placeholder = t[e.dataset.p] });
+            $("svc").innerHTML = V.map(function (v, k) { return '<button class="svc" type="button" data-k="' + k + '"><span class="ic">' + ic(v[1]) + '</span><h3>' + v[0] + '</h3><p>' + t.sv[k] + '</p><em>' + t.go + '</em></button>' }).join("");
+            $("steps").innerHTML = t.st.map(function (s) { return '<div class="step"><h3>' + s[0] + '</h3><p>' + s[1] + '</p></div>' }).join("");
+            $("why").innerHTML = t.wy.map(function (s) { return '<div class="why"><span class="ic">' + ic(s[0]) + '</span><div><h3>' + s[1] + '</h3><p>' + s[2] + '</p></div></div>' }).join("");
+            $("faqs").innerHTML = t.fa.map(function (s) { return '<details><summary>' + s[0] + '</summary><p>' + s[1] + '</p></details>' }).join("");
+            var o = isOpen(); $("open").textContent = o ? t.open : t.shut; $("dot").className = "dot" + (o ? " on" : "");
+            document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.l == lang) })
+        }
+        document.querySelector(".lang").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; lang = b.dataset.l; try { localStorage.setItem("mjl", lang) } catch (x) { } render(); applyTh() };
+        var tt; function toast(m) { var e = $("toast"); e.textContent = m; e.classList.add("on"); clearTimeout(tt); tt = setTimeout(function () { e.classList.remove("on") }, 2200) }
+        $("svc").onclick = function (e) { var b = e.target.closest(".svc"); if (!b) return; var n = V[b.dataset.k][0]; $("s").value = n; $("contact").scrollIntoView({ behavior: "smooth" }); toast("“" + n + "” " + T[lang].sel); setTimeout(function () { $("n").focus({ preventScroll: true }) }, 500) };
+        document.querySelectorAll(".cp").forEach(function (b) { b.onclick = function () { var v = b.dataset.c; try { navigator.clipboard.writeText(v).then(function () { toast(T[lang].cop) }, function () { toast(v) }) } catch (x) { toast(v) } } });
+        function data() {
+            var t = T[lang], m = t.msg, d = { n: $("n").value.trim(), p: $("p").value.trim(), e: $("e").value.trim() || m[7], s: $("s").value, a: $("a").value.trim() || m[8], m: $("m").value.trim() || m[9] }, er = "";
+            if (!d.n) er = t.e1; else if (!/^[0-9]{10}$/.test(d.p)) er = t.e2; else if (!d.s) er = t.e3; else if (/\d{13,19}/.test(d.m.replace(/[\s-]/g, ""))) er = t.e4;
+            $("err").textContent = er; return er ? null : d
+        }
+        function go(u) { var w = window.open(u, "_blank", "noopener"); if (!w) toast("Link blocked, please try again") }
+        $("bw").onclick = function () {
+            var d = data(); if (!d) return; var m = T[lang].msg;
+            go("https://wa.me/919783106131?text=" + encodeURIComponent("*MJ SECURE PAY – " + m[0] + "*\n----------------------\n*" + m[1] + ":* " + d.n + "\n*" + m[2] + ":* " + d.p + "\n*" + m[3] + ":* " + d.e + "\n*" + m[4] + ":* " + d.s + "\n*" + m[5] + ":* ₹" + d.a + "\n*" + m[6] + ":* " + d.m + "\n----------------------\n_" + m[10] + "_"))
+        };
+        $("be").onclick = function () {
+            var d = data(); if (!d) return; var m = T[lang].msg;
+            go("mailto:mjsecurepay@gmail.com?subject=" + encodeURIComponent(m[0] + " – " + d.s) + "&body=" + encodeURIComponent(m[1] + ": " + d.n + "\n" + m[2] + ": " + d.p + "\n" + m[3] + ": " + d.e + "\n" + m[4] + ": " + d.s + "\n" + m[5] + ": ₹" + d.a + "\n" + m[6] + ": " + d.m))
+        };
+        var TH = ["system", "light", "dark"], th = "system"; try { th = localStorage.getItem("mjt") || "system" } catch (x) { }
+        var TL = { hi: { system: "सिस्टम थीम", light: "लाइट थीम", dark: "डार्क थीम" }, en: { system: "System theme", light: "Light theme", dark: "Dark theme" } };
+        function applyTh() { var r = document.documentElement; if (th == "system") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", th); var b = $("thm"), l = TL[lang][th]; b.innerHTML = ic(th == "system" ? "mon" : th == "light" ? "sun" : "moon"); b.title = l; b.setAttribute("aria-label", l) }
+        $("thm").onclick = function () { th = TH[(TH.indexOf(th) + 1) % 3]; try { localStorage.setItem("mjt", th) } catch (x) { } applyTh(); toast(TL[lang][th]) };
+        render(); applyTh();
+    </script>
+</body>
+
+</html>

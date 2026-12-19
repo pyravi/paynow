@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 25% 97%;
+    --foreground: 222 40% 12%;
+    --card: 0 0% 100%;
+    --muted: 210 22% 94%;
+    --muted-foreground: 215 16% 40%;
+    --border: 214 22% 88%;
+    --primary: 173 78% 23%;
+    --primary-foreground: 0 0% 100%;
+    --destructive: 0 70% 42%;
+    --success: 152 62% 28%;
+    --warning: 32 90% 38%;
+    --sidebar: 222 42% 13%;
+    --sidebar-foreground: 210 30% 90%;
+  }
+  * { @apply border-border; }
+  body { @apply bg-background text-foreground antialiased; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-primary; }
+}
