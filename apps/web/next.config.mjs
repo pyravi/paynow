@@ -8,7 +8,10 @@ const nextConfig = {
   // Same-origin proxy: the browser only talks to the web app, so the httpOnly
   // session cookie is first-party and no CORS is needed.
   async rewrites() {
-    return [{ source: "/api/v1/:path*", destination: `${backend}/api/v1/:path*` }];
+    return {
+      beforeFiles: [{ source: "/", destination: "/index.html" }],
+      afterFiles: [{ source: "/api/v1/:path*", destination: `${backend}/api/v1/:path*` }],
+    };
   },
 };
 

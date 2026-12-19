@@ -38,7 +38,14 @@ Open <http://localhost:3000>. API docs: <http://localhost:8000/docs> (developmen
 
 These exist only in development. The seed command refuses to run when `APP_ENV=production`.
 
+The public landing page is served at `/`. The dedicated CMS sign-in at `/cms/login` accepts only users with the
+`SUPER_ADMIN` role; the existing shared sign-in remains at `/login`.
+
 ## Running without Docker
+
+After setting up the local dependencies and starting PostgreSQL, run `./start.sh` from the repository root. It creates
+`backend/.env` from the example when needed, applies migrations and seed data, and starts both development servers.
+Press Ctrl+C to stop them.
 
 ```bash
 # Backend (Python 3.12+, PostgreSQL 16+ running locally)
