@@ -24,6 +24,16 @@ def test_otp_sign_in_happy_path(make_client, staff):
     assert c.get("/api/v1/auth/me").json()["user_type"] == "MERCHANT"
 
 
+def test_merchant_password_login_is_rejected(make_client, staff):
+    register(make_client, staff)
+    response = make_client().post(
+        "/api/v1/auth/login",
+        json={"email": "owner1@m.example.com", "password": PASSWORD},
+    )
+    assert response.status_code == 401
+    assert make_client("owner1@m.example.com").get("/api/v1/auth/me").json()["user_type"] == "MERCHANT"
+
+
 def test_wrong_code_then_attempt_limit_locks_the_challenge(make_client, staff):
     register(make_client, staff)
     c = make_client()

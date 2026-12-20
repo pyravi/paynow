@@ -16,12 +16,14 @@ import pytest  # noqa: E402
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
-from sqlalchemy import text  # noqa: E402
+from sqlalchemy import select, text  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
+from app.core.config import get_settings  # noqa: E402
 from app.db.seed import ensure_user, seed_rbac  # noqa: E402
 from app.db.session import SessionLocal, engine  # noqa: E402
 from app.main import app  # noqa: E402
+from app.modules.identity.models import User  # noqa: E402
 
 PASSWORD = "Test-Password-123!"
 
@@ -79,11 +81,35 @@ def db() -> Iterator[Session]:
 
 @pytest.fixture
 def make_client() -> Callable[..., TestClient]:
+    merchant_tokens: dict[str, str] = {}
+
     def _make(email: str | None = None, password: str = PASSWORD) -> TestClient:
         client = TestClient(app, headers={"X-Requested-With": "bbps-web"})
         if email:
-            r = client.post("/api/v1/auth/login", json={"email": email, "password": password})
-            assert r.status_code == 200, r.text
+            with SessionLocal() as db:
+                user = db.scalar(select(User).where(User.email == email))
+                user_type = user.user_type if user else None
+                mobile = user.mobile if user else None
+            if user_type == "MERCHANT" and mobile:
+                token = merchant_tokens.get(email)
+                if token is None:
+                    issued = client.post("/api/v1/auth/otp/request", json={"mobile": mobile})
+                    assert issued.status_code == 200, issued.text
+                    challenge = issued.json()
+                    assert challenge["dev_otp"], "Tests require development OTP echo"
+                    verified = client.post(
+                        "/api/v1/auth/otp/verify",
+                        json={"challenge_id": challenge["challenge_id"], "code": challenge["dev_otp"]},
+                    )
+                    assert verified.status_code == 200, verified.text
+                    token = client.cookies.get(get_settings().session_cookie_name)
+                    assert token
+                    merchant_tokens[email] = token
+                else:
+                    client.cookies.set(get_settings().session_cookie_name, token)
+            else:
+                response = client.post("/api/v1/auth/login", json={"email": email, "password": password})
+                assert response.status_code == 200, response.text
         return client
 
     return _make

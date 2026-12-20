@@ -16,12 +16,16 @@ type Step =
   | { name: "credentials" }
   | { name: "otp-code"; challenge: string; mobile: string; issued: OtpIssued };
 
-export function LoginFlow({ superAdminOnly = false }: { superAdminOnly?: boolean }) {
+type LoginMode = "merchant" | "admin";
+
+export function LoginFlow({ mode }: { mode: LoginMode }) {
+  const merchantOnly = mode === "merchant";
+  const adminOnly = mode === "admin";
   const router = useRouter();
   const qc = useQueryClient();
   const { data: config } = useQuery({ queryKey: ["auth-config"], queryFn: () => api<PublicConfig>("/auth/config") });
 
-  const [method, setMethod] = useState<"password" | "otp">("password");
+  const [method, setMethod] = useState<"password" | "otp">(merchantOnly ? "otp" : "password");
   const [step, setStep] = useState<Step>({ name: "credentials" });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -44,20 +48,20 @@ export function LoginFlow({ superAdminOnly = false }: { superAdminOnly?: boolean
   }, [wait]);
 
   async function finish(me: Me) {
-    if (superAdminOnly && (me.user_type !== "ADMIN" || !me.roles.includes("SUPER_ADMIN"))) {
+    if ((merchantOnly && me.user_type !== "MERCHANT") || (adminOnly && me.user_type !== "ADMIN")) {
       try {
         await api<void>("/auth/logout", { method: "POST" });
       } catch {
         qc.clear();
         setStep({ name: "credentials" });
         setSignOutFailed(true);
-        setError("This account lacks Super Admin access, and sign-out could not be confirmed.");
+        setError("This account cannot sign in here, and sign-out could not be confirmed.");
         return;
       }
       qc.clear();
       setStep({ name: "credentials" });
       setSignOutFailed(false);
-      setError("This account does not have Super Admin access.");
+      setError(merchantOnly ? "Use a merchant account to sign in here." : "Use an admin account to sign in here.");
       return;
     }
     qc.setQueryData(["me"], me);
@@ -134,7 +138,7 @@ export function LoginFlow({ superAdminOnly = false }: { superAdminOnly?: boolean
     resetCaptcha();
   }
 
-  const title = step.name === "otp-code" ? "Enter your code" : "Sign in to continue";
+  const title = step.name === "otp-code" ? "Enter your code" : merchantOnly ? "Merchant sign in with mobile OTP" : "Admin sign in";
 
   return (
     <div className="grid min-h-screen place-items-center bg-sidebar px-4 py-8">
@@ -142,12 +146,12 @@ export function LoginFlow({ superAdminOnly = false }: { superAdminOnly?: boolean
         <div className="mb-6 flex items-center gap-2">
           <ShieldCheck className="h-7 w-7 text-primary" aria-hidden />
           <div>
-            <h1 className="text-lg font-semibold leading-tight">{superAdminOnly ? "BBPS CMS" : "BBPS Platform"}</h1>
+            <h1 className="text-lg font-semibold leading-tight">{merchantOnly ? "Merchant Portal" : "BBPS Admin"}</h1>
             <p className="text-xs text-muted-foreground">{title}</p>
           </div>
         </div>
 
-        {step.name === "credentials" && !superAdminOnly && config?.otp_login_enabled && (
+        {step.name === "credentials" && !merchantOnly && !adminOnly && config?.otp_login_enabled && (
           <div role="tablist" className="mb-5 grid grid-cols-2 rounded-md bg-muted p-1 text-sm font-medium">
             {(["password", "otp"] as const).map((m) => (
               <button
@@ -167,7 +171,7 @@ export function LoginFlow({ superAdminOnly = false }: { superAdminOnly?: boolean
           </div>
         )}
 
-        {step.name === "credentials" && method === "password" && (
+        {step.name === "credentials" && method === "password" && !merchantOnly && (
           <form onSubmit={submitPassword} className="space-y-4">
             <Field label="Email">
               <Input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -183,8 +187,11 @@ export function LoginFlow({ superAdminOnly = false }: { superAdminOnly?: boolean
           </form>
         )}
 
-        {step.name === "credentials" && method === "otp" && (
+        {step.name === "credentials" && method === "otp" && !adminOnly && (
           <form onSubmit={requestOtp} className="space-y-4">
+            {config && !config.otp_login_enabled && (
+              <p role="alert" className="text-sm text-destructive">Mobile OTP sign-in is currently unavailable.</p>
+            )}
             <Field label="Mobile number" hint="For merchant accounts. We will send a one-time code by SMS.">
               <Input
                 inputMode="numeric"
@@ -198,7 +205,11 @@ export function LoginFlow({ superAdminOnly = false }: { superAdminOnly?: boolean
             </Field>
             {config && <Captcha key={captchaKey} config={config.captcha} onToken={setCaptcha} />}
             <Err message={error} />
-            <Button type="submit" className="w-full" disabled={busy || !captchaOk || mobile.length !== 10}>
+            <Button
+              type="submit"
+              className="w-full"
+              disabled={busy || !config?.otp_login_enabled || !captchaOk || mobile.length !== 10}
+            >
               {busy ? "Sending…" : "Send code"}
             </Button>
           </form>
@@ -243,9 +254,14 @@ export function LoginFlow({ superAdminOnly = false }: { superAdminOnly?: boolean
           </form>
         )}
 
-        {superAdminOnly && (
+        {adminOnly && (
           <p className="mt-5 text-xs text-muted-foreground">
             <Link href="/" className="text-primary hover:underline">Back to homepage</Link>
+          </p>
+        )}
+        {merchantOnly && (
+          <p className="mt-5 text-xs text-muted-foreground">
+            Administrator? <Link href="/cms/login" className="text-primary hover:underline">Admin sign in</Link>
           </p>
         )}
       </div>

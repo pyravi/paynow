@@ -1,7 +1,7 @@
-# Database design (Sprint 1)
+# Database design
 
 PostgreSQL, UUID primary keys, timestamptz, explicit constraints, migrations only through Alembic.
-Money will be stored as integer paise (no money tables yet).
+Money is stored as integer paise.
 
 ```mermaid
 erDiagram
@@ -13,6 +13,18 @@ erDiagram
   merchants ||--o{ merchant_users : members
   users ||--o| merchant_users : "belongs to one merchant"
   users ||--o{ merchants : created_by
+  merchants ||--o{ kyc_cases : verifies
+  kyc_cases ||--o{ kyc_evidence : contains
+  merchants ||--o{ funding_requests : requests
+  bank_statement_imports ||--o{ bank_statement_lines : contains
+  funding_requests ||--o| bank_statement_lines : matches
+  merchants ||--o{ bbps_bill_fetches : fetches
+  bbps_bill_fetches ||--o| bbps_payments : consumes
+  merchants ||--o{ bbps_payments : pays
+  bbps_payments ||--o| refund_requests : refunds
+  bbps_payments ||--o| bbps_disputes : disputes
+  reconciliation_runs ||--o{ reconciliation_lines : compares
+  users ||--o{ provider_settlements : requests
   audit_logs }o..o| users : "actor (no FK, append-only)"
   audit_logs }o..o| merchants : "merchant_id (no FK)"
 ```
@@ -42,3 +54,30 @@ Database-level guarantees (migration `ledger_core`): UPDATE/DELETE on transactio
 
 Audit rows deliberately have no foreign keys, so history survives any later cleanup of referenced rows.
 `TRUNCATE` bypasses the row-level trigger; restrict that privilege for the application database role in AWS.
+
+## KYC and funding tables (Sprint 4)
+
+| Table | Notes |
+|---|---|
+| kyc_cases | Merchant-scoped, versioned DRAFT/PENDING/APPROVED/REJECTED submissions; PAN ciphertext and last four only; consent version, time and IP; reviewer and decision reason |
+| kyc_evidence | Private object key, type, detected MIME type, size and SHA-256; database limits files to 10 MiB |
+| funding_requests | Integer-paise requests keyed by unique UTR; records maker, matching/review actors and the unique ledger transaction |
+| bank_statement_imports | Importer, sanitized filename, digest and row count |
+| bank_statement_lines | Parsed ISO date, integer-paise amount, unique UTR and matching lifecycle; duplicate UTRs across imports are rejected |
+
+Funding approval, its ledger posting, the matched statement line state, and the audit row commit in the same database transaction. Raw statement files are not retained; parsed line data and import digest are.
+
+## BBPS and money operations (Sprints 5–6)
+
+| Table | Notes |
+|---|---|
+| bbps_bill_fetches | Merchant-scoped quote with HMAC of customer reference (no raw reference), expiry and single-use marker |
+| bbps_payments | Provider-neutral payment state, amount and commission snapshot, idempotency key, hold and resulting ledger transaction |
+| bbps_webhook_events | Unique event IDs and payload digests prevent callback replay; raw callback bodies are not retained |
+| biller_commission_rates | Per-biller integer basis points; new rates affect only new payments |
+| refund_requests | One full refund request per payment; provider outcome, checker, and compensating ledger transaction |
+| bbps_disputes | One tracking-only case per payment; review state does not touch the ledger |
+| reconciliation_runs / reconciliation_lines | Normalized provider statement digest, matched rows and stored exception results; imports do not change balances |
+| provider_settlements | Idempotent request, checker, bank UTR and unique ledger posting |
+
+Payment and settlement balances change only through `app/modules/ledger/service.py`. Raw provider statement files and customer references are not persisted.

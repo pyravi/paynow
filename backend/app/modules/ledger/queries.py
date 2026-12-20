@@ -1,10 +1,13 @@
 """Read-only queries for the ledger APIs."""
 
 import uuid
+from datetime import UTC, date, datetime, time, timedelta
 
 from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
+from sqlalchemy.sql.elements import ColumnElement
 
+from app.core.errors import Conflict
 from app.modules.ledger.models import (
     CREDIT_NORMAL,
     LedgerAccount,
@@ -38,13 +41,37 @@ def merchant_balance(db: Session, merchant_id: uuid.UUID) -> tuple[uuid.UUID | N
     return row[0], BalanceOut(posted_paise=row[1], reserved_paise=row[2], available_paise=row[1] - row[2])
 
 
-def statement(db: Session, account_id: uuid.UUID, page: int, page_size: int) -> tuple[list[StatementRow], int]:
+MAX_STATEMENT_EXPORT_ROWS = 10_000
+
+
+def _statement_conditions(
+    account_id: uuid.UUID,
+    start_date: date | None,
+    end_date: date | None,
+) -> list[ColumnElement[bool]]:
+    conditions: list[ColumnElement[bool]] = [LedgerEntry.account_id == account_id]
+    if start_date is not None:
+        conditions.append(LedgerEntry.posted_at >= datetime.combine(start_date, time.min, tzinfo=UTC))
+    if end_date is not None:
+        conditions.append(LedgerEntry.posted_at < datetime.combine(end_date + timedelta(days=1), time.min, tzinfo=UTC))
+    return conditions
+
+
+def statement(
+    db: Session,
+    account_id: uuid.UUID,
+    page: int,
+    page_size: int,
+    start_date: date | None = None,
+    end_date: date | None = None,
+) -> tuple[list[StatementRow], int]:
+    conditions = _statement_conditions(account_id, start_date, end_date)
     base = (
         select(LedgerEntry, LedgerTransaction)
         .join(LedgerTransaction, LedgerTransaction.id == LedgerEntry.transaction_id)
-        .where(LedgerEntry.account_id == account_id)
+        .where(*conditions)
     )
-    total = db.scalar(select(func.count()).select_from(LedgerEntry).where(LedgerEntry.account_id == account_id)) or 0
+    total = db.scalar(select(func.count()).select_from(LedgerEntry).where(*conditions)) or 0
     rows = db.execute(base.order_by(LedgerEntry.id.desc()).offset((page - 1) * page_size).limit(page_size)).all()
     items = [
         StatementRow(
@@ -62,6 +89,25 @@ def statement(db: Session, account_id: uuid.UUID, page: int, page_size: int) -> 
         for e, t in rows
     ]
     return items, total
+
+
+def statement_export(
+    db: Session,
+    account_id: uuid.UUID,
+    start_date: date | None,
+    end_date: date | None,
+) -> list[StatementRow]:
+    items, total = statement(
+        db,
+        account_id,
+        1,
+        MAX_STATEMENT_EXPORT_ROWS + 1,
+        start_date,
+        end_date,
+    )
+    if total > MAX_STATEMENT_EXPORT_ROWS:
+        raise Conflict(f"Statement export is limited to {MAX_STATEMENT_EXPORT_ROWS} rows; narrow the date range")
+    return items
 
 
 def list_accounts(

@@ -14,11 +14,12 @@ first-party and CORS is unnecessary. `BACKEND_URL` is baked in at build time.
 
 `api` (thin routes, validation, dependencies) → `service` (business rules, transaction owner) → `repository` (queries) → models.
 
-- Services commit once per operation, together with their audit row, so a failure rolls back both.
+- Each database phase commits with its audit row; provider workflows persist the initial uncertain state before making an external call, then record the confirmed outcome in a separate phase.
 - Domain errors (`NotFound`, `Conflict`, `Forbidden`, ...) map to `{ "error": { "code", "message" } }`.
-- `app/modules/<name>` boundaries: identity, merchants, audit (built); kyc, funding, ledger, bbps, commissions,
-  settlements, reconciliation, disputes, notifications, workers (placeholders). A module never writes another module's tables.
-  Cross-module calls go through the other module's service (for example merchants calls `identity.create_user`).
+- `app/modules/<name>` boundaries: identity, merchants, audit, KYC, funding, ledger, BBPS, commissions, settlements,
+  reconciliation and disputes are implemented. Notifications and workers remain placeholders. A module does not write
+  another module's tables; cross-module writes go through that module's service (for example, disputes delegates payment
+  lifecycle changes to BBPS, and BBPS posts balances through the ledger service).
 
 ## Auth and authorization
 
@@ -26,7 +27,18 @@ Opaque session token in an httpOnly, SameSite=Lax cookie; only its SHA-256 hash 
 Routes declare required permissions (`require_permissions`). Merchant data is scoped to the caller's merchant
 (`get_for_principal`); another tenant's record answers 404 to avoid revealing existence.
 
+## BBPS and money operations (Sprints 5–6)
+
+The only available provider is a local mock. Payments reserve merchant funds before the adapter call; success commits the
+hold, definite failure releases it, and timeout/unknown keeps funds reserved until inquiry or a signed callback resolves
+the outcome. No automatic retry is issued for an uncertain payment.
+
+Commissions are snapshotted per payment using a configurable per-biller rate that starts at zero. Refunds reverse the full
+original ledger posting only after provider-confirmed refund success and checker review. Disputes are tracking-only.
+Reconciliation imports compare normalized statements without changing ledger balances. Settlement confirmation records an
+externally completed payout and posts through the ledger service.
+
 ## Planned (not built)
 
-Ledger service with reservations/commits/releases, funding maker-checker, BBPS provider adapter with mock, workers on SQS,
-reconciliation, AWS Terraform. Redis, Kafka and Kubernetes only when measurements justify them.
+Real BBPS partner integration, provider-specific production webhook verification, workers on SQS and AWS Terraform.
+Redis, Kafka and Kubernetes only when measurements justify them.

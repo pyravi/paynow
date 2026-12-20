@@ -291,6 +291,39 @@ def post_transaction(
     )
 
 
+def settle_provider_payable(
+    db: Session,
+    *,
+    amount_paise: int,
+    idempotency_key: str,
+    reference_id: str,
+    actor_user_id: uuid.UUID,
+) -> LedgerTransaction:
+    """Post an approved provider payout without allowing the payable to go below zero."""
+    payable = system_account(db, "SYS:PROVIDER_PAYABLE")
+    clearing = system_account(db, "SYS:FUNDING_CLEARING")
+    balances = _lock_balances(db, [payable.id, clearing.id])
+    if (
+        not isinstance(amount_paise, int)
+        or isinstance(amount_paise, bool)
+        or amount_paise <= 0
+        or amount_paise > MAX_AMOUNT_PAISE
+        or balances[payable.id].posted_paise < amount_paise
+    ):
+        raise InsufficientFunds("Settlement exceeds the available provider payable")
+    return _post(
+        db,
+        kind="PROVIDER_SETTLEMENT",
+        lines=[debit(payable.id, amount_paise), credit(clearing.id, amount_paise)],
+        idempotency_key=idempotency_key,
+        reference_type="PROVIDER_SETTLEMENT",
+        reference_id=reference_id,
+        description="Checker-approved provider settlement",
+        actor_user_id=actor_user_id,
+        locked=balances,
+    )
+
+
 def reverse_transaction(
     db: Session,
     *,

@@ -14,7 +14,7 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     database_url: str = "postgresql+psycopg://bbps:bbps@localhost:5432/bbps"
-    # Root secret used to derive the OTP HMAC key.
+    # Root secret used to derive OTP HMAC and KYC PAN encryption keys.
     # Production must set a long random value (later: AWS Secrets Manager / KMS).
     app_secret_key: str = DEV_SECRET
 
@@ -48,6 +48,16 @@ class Settings(BaseSettings):
     # Development seed only. The seed command refuses to run in production.
     seed_admin_password: str = "Admin-Dev-Pass-123!"  # noqa: S105 - dev-only default
 
+    # KYC evidence is local-only in development and must use private S3 storage in production.
+    evidence_storage_backend: Literal["local", "s3"] = "local"
+    evidence_storage_dir: str = ".data/evidence"
+    evidence_s3_bucket: str = ""
+    evidence_s3_endpoint_url: str = ""
+    aws_region: str = "ap-south-1"
+
+    # Only the local mock adapter exists until an authorised BBPS provider is selected.
+    bbps_provider: Literal["mock", "disabled"] = "mock"
+
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
@@ -71,6 +81,12 @@ class Settings(BaseSettings):
             self.captcha_site_key and self.captcha_secret_key
         ):
             problems.append("CAPTCHA_SITE_KEY and CAPTCHA_SECRET_KEY are required for the chosen captcha provider")
+        if self.evidence_storage_backend != "s3" or not self.evidence_s3_bucket:
+            problems.append(
+                "Production KYC evidence storage requires EVIDENCE_STORAGE_BACKEND=s3 and EVIDENCE_S3_BUCKET"
+            )
+        if self.bbps_provider == "mock":
+            problems.append("BBPS_PROVIDER=mock is not allowed in production; select a verified provider")
         if problems:
             raise ValueError("Unsafe production configuration: " + "; ".join(problems))
         return self

@@ -1,6 +1,6 @@
 # Security design
 
-## Implemented in Sprints 1 and 2
+## Implemented
 
 | Control | Detail |
 |---|---|
@@ -17,6 +17,9 @@
 | Merchant OTP | 6 digits, 5-minute expiry, single use, 5 attempts per challenge, 30 s resend cooldown, per-user and per-IP hourly send limits; stored as keyed hash, never logged |
 | Captcha | verified server-side before the password is checked; fails closed if the provider is unreachable |
 | Rate limiting | account lockout, per-IP failure limits and OTP send limits stored in PostgreSQL (no Redis needed yet) |
+| KYC data | PAN is Fernet-encrypted with a key derived from `APP_SECRET_KEY`; responses expose only the last four characters. Consent version, timestamp and IP are recorded. |
+| Evidence storage | Local files are development-only; S3 objects use server-side AES-256 encryption and are downloaded only through an authenticated, permission-checked endpoint. Downloads are audited. |
+| Funding controls | CSV size/row limits, strict UTF-8/header/date/decimal/UTR validation, unique UTRs, and distinct statement importer/matcher/checker identities. |
 
 ## Known gaps (planned)
 
@@ -25,7 +28,7 @@
 | No real SMS provider is connected (only a console sender that never logs the code) | When a provider is chosen: add an adapter, then set `OTP_LOGIN_ENABLED=true` safely in production |
 | Captcha providers are implemented and unit-tested with mocked responses, not exercised against live provider endpoints | Verify with real keys in staging |
 | Rate limits live in PostgreSQL | Move to WAF + Redis if load requires it |
-| Application-level encryption for PAN/bank fields | With KYC (Sprint 4) |
-| Private S3, signed URLs, KMS, Secrets Manager, least-privilege DB role | AWS sprint |
+| PAN encryption key rotation and managed key storage; no bank account numbers are stored, but statement descriptions may contain sensitive text | AWS/KMS sprint |
+| Private S3 bucket policy/public-access block, KMS, Secrets Manager and least-privilege DB role | AWS sprint; production must provision a private bucket before enabling the S3 backend |
 | Dependency scanning, container scanning | CI hardening sprint |
 | No session list / idle timeout / revoke-all | Later |

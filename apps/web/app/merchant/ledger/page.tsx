@@ -5,21 +5,30 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api, qs } from "@/lib/api";
 import { formatDate, formatPaise } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/form";
 import { Pagination } from "@/components/pagination";
 import { Table, Td, Th } from "@/components/ui/table";
+import { buttonVariants } from "@/components/ui/button";
 import type { StatementPage } from "@/types/api";
 
 const PAGE_SIZE = 20;
 const label = (kind: string) => kind.replaceAll("_", " ").toLowerCase().replace(/^./, (c) => c.toUpperCase());
+const MAX_EXPORT_ROWS = 10_000;
 
 export default function LedgerStatementPage() {
   const [page, setPage] = useState(1);
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
   const { data, error } = useQuery({
-    queryKey: ["my-statement", page],
-    queryFn: () => api<StatementPage>(`/merchant/ledger/statement${qs({ page, page_size: PAGE_SIZE })}`),
+    queryKey: ["my-statement", page, startDate, endDate],
+    queryFn: () =>
+      api<StatementPage>(
+        `/merchant/ledger/statement${qs({ page, page_size: PAGE_SIZE, start_date: startDate, end_date: endDate })}`,
+      ),
     placeholderData: keepPreviousData,
   });
   const b = data?.balance;
+  const exportHref = `/api/v1/merchant/ledger/statement/export${qs({ start_date: startDate, end_date: endDate })}`;
 
   return (
     <div className="space-y-6">
@@ -54,6 +63,36 @@ export default function LedgerStatementPage() {
       </div>
 
       <Card>
+        <CardContent className="flex flex-wrap items-end gap-3">
+          <label className="space-y-1 text-sm">
+            <span className="font-medium">From</span>
+            <Input
+              aria-label="Statement start date"
+              type="date"
+              value={startDate}
+              onChange={(event) => {
+                setStartDate(event.target.value);
+                setPage(1);
+              }}
+            />
+          </label>
+          <label className="space-y-1 text-sm">
+            <span className="font-medium">To</span>
+            <Input
+              aria-label="Statement end date"
+              type="date"
+              value={endDate}
+              onChange={(event) => {
+                setEndDate(event.target.value);
+                setPage(1);
+              }}
+            />
+          </label>
+          <a className={buttonVariants({ variant: "outline" })} href={exportHref}>
+            Download CSV
+          </a>
+          <span className="text-xs text-muted-foreground">Exports are limited to {MAX_EXPORT_ROWS.toLocaleString()} rows.</span>
+        </CardContent>
         <Table>
           <thead>
             <tr>

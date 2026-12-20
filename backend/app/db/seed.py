@@ -26,6 +26,45 @@ PERMISSIONS = {
     "ledger:read_own": "View own wallet balance and statement",
     "profile:read_own": "View own merchant profile",
     "profile:update_own": "Edit own merchant profile",
+    "kyc:read_own": "View own KYC status",
+    "kyc:submit_own": "Submit own KYC documents",
+    "kyc:submit_for_merchant": "Enter and submit KYC documents on behalf of a merchant",
+    "kyc:review": "Review merchant KYC submissions",
+    "funding:request_own": "Request funding for own merchant account",
+    "funding:read_own": "View own funding requests",
+    "funding:read": "View funding requests and bank statement lines",
+    "funding:import": "Import bank statements",
+    "funding:match": "Match funding requests to bank statement lines",
+    "funding:review": "Approve or reject matched funding requests",
+    "payouts:request_own": "Request payouts from own merchant wallet",
+    "payouts:read_own": "View own merchant payout requests",
+    "payouts:read": "View merchant payout requests",
+    "payouts:review": "Approve or reject merchant payout requests",
+    "payouts:confirm": "Record completed merchant bank payouts",
+    "payouts:beneficiary": "View full bank details for approved payout processing",
+    "bbps:read_own": "Discover billers and read own BBPS payments",
+    "bbps:pay_own": "Fetch bills and initiate own BBPS payments",
+    "bbps:read": "View BBPS payments and billers",
+    "commissions:read_own": "View own earned commissions",
+    "commissions:read": "View commission rates and records",
+    "commissions:manage": "Configure biller commission rates",
+    "refunds:request_own": "Request a refund for own successful payment",
+    "refunds:read": "View refund requests",
+    "refunds:review": "Approve or reject refund requests",
+    "disputes:open_own": "Open a dispute for own BBPS payment",
+    "disputes:read_own": "View own disputes and refunds",
+    "disputes:read": "View merchant disputes",
+    "disputes:review": "Resolve or reject merchant disputes",
+    "reconciliation:read": "View provider reconciliation runs and exceptions",
+    "reconciliation:import": "Import provider reconciliation statements",
+    "settlements:read": "View provider settlements",
+    "settlements:request": "Request a provider settlement",
+    "settlements:review": "Confirm or reject provider settlements",
+    "bbps:biller_manage": "Enable or disable supported BBPS billers",
+    "providers:read": "View BBPS provider mode configuration",
+    "providers:manage": "Configure mock or disabled BBPS provider mode",
+    "access:manage": "Manage admin role permissions and user role assignments",
+    "reports:read": "View BBPS operational summary reports",
 }
 
 ROLES: dict[str, tuple[str, str, list[str]]] = {
@@ -39,16 +78,122 @@ ROLES: dict[str, tuple[str, str, list[str]]] = {
             "merchants:status",
             "audit:read",
             "ledger:read",
+            "kyc:submit_for_merchant",
+            "kyc:review",
+            "funding:read",
+            "funding:import",
+            "funding:match",
+            "funding:review",
+            "payouts:read",
+            "payouts:review",
+            "payouts:confirm",
+            "payouts:beneficiary",
+            "bbps:read",
+            "commissions:read",
+            "commissions:manage",
+            "refunds:read",
+            "refunds:review",
+            "disputes:read",
+            "disputes:review",
+            "reconciliation:read",
+            "reconciliation:import",
+            "settlements:read",
+            "settlements:request",
+            "settlements:review",
+            "bbps:biller_manage",
+            "providers:read",
+            "providers:manage",
+            "access:manage",
+            "reports:read",
         ],
     ),
     "OPS_MAKER": (
         "Operations Maker",
         "ADMIN",
-        ["merchants:read", "merchants:create", "merchants:update", "ledger:read"],
+        [
+            "merchants:read",
+            "merchants:create",
+            "merchants:update",
+            "ledger:read",
+            "kyc:submit_for_merchant",
+            "kyc:review",
+            "funding:read",
+            "funding:import",
+            "funding:match",
+            "payouts:read",
+            "bbps:read",
+            "commissions:read",
+            "refunds:read",
+            "disputes:read",
+            "reconciliation:read",
+            "reconciliation:import",
+            "settlements:read",
+            "settlements:request",
+            "reports:read",
+        ],
     ),
-    "OPS_CHECKER": ("Operations Checker", "ADMIN", ["merchants:read", "merchants:status", "audit:read", "ledger:read"]),
-    "MERCHANT_OWNER": ("Merchant Owner", "MERCHANT", ["profile:read_own", "profile:update_own", "ledger:read_own"]),
-    "MERCHANT_STAFF": ("Merchant Staff", "MERCHANT", ["profile:read_own", "ledger:read_own"]),
+    "OPS_CHECKER": (
+        "Operations Checker",
+        "ADMIN",
+        [
+            "merchants:read",
+            "merchants:status",
+            "audit:read",
+            "ledger:read",
+            "kyc:review",
+            "funding:read",
+            "funding:review",
+            "payouts:read",
+            "payouts:review",
+            "payouts:confirm",
+            "payouts:beneficiary",
+            "bbps:read",
+            "commissions:read",
+            "refunds:read",
+            "refunds:review",
+            "disputes:read",
+            "disputes:review",
+            "reconciliation:read",
+            "settlements:read",
+            "settlements:review",
+            "reports:read",
+        ],
+    ),
+    "MERCHANT_OWNER": (
+        "Merchant Owner",
+        "MERCHANT",
+        [
+            "profile:read_own",
+            "profile:update_own",
+            "ledger:read_own",
+            "kyc:read_own",
+            "kyc:submit_own",
+            "funding:read_own",
+            "funding:request_own",
+            "payouts:read_own",
+            "payouts:request_own",
+            "bbps:read_own",
+            "bbps:pay_own",
+            "commissions:read_own",
+            "refunds:request_own",
+            "disputes:open_own",
+            "disputes:read_own",
+        ],
+    ),
+    "MERCHANT_STAFF": (
+        "Merchant Staff",
+        "MERCHANT",
+        [
+            "profile:read_own",
+            "ledger:read_own",
+            "kyc:read_own",
+            "funding:read_own",
+            "payouts:read_own",
+            "bbps:read_own",
+            "commissions:read_own",
+            "disputes:read_own",
+        ],
+    ),
 }
 
 SYSTEM_CTX = RequestContext(request_id="seed")
@@ -177,7 +322,14 @@ def main() -> None:
             ),
         ]
         for legal, trade, mobile, email, owner, city, pin, activate in demo:
-            if identity_repo.get_user_by_email(db, email):
+            existing_owner = identity_repo.get_user_by_email(db, email)
+            if existing_owner:
+                if existing_owner.mobile is None:
+                    mobile_owner = identity_repo.get_user_by_mobile(db, mobile)
+                    if mobile_owner is not None and mobile_owner.id != existing_owner.id:
+                        raise RuntimeError(f"Demo mobile {mobile} is already assigned to another user")
+                    existing_owner.mobile = mobile
+                    db.flush()
                 continue
             m = merchants.create_merchant(
                 db,
@@ -196,11 +348,13 @@ def main() -> None:
                 merchants.change_status(
                     db, actor=admin, merchant_id=m.id, data=StatusChange(status="ACTIVE"), ctx=SYSTEM_CTX
                 )
+        db.commit()
     with SessionLocal() as db:
         _demo_balances(db)
     print("Seed complete. Dev logins (password from SEED_ADMIN_PASSWORD):")
     print(
-        "  admin@bbps.example.com, maker@bbps.example.com, checker@bbps.example.com, owner1@demo-merchant.example.com"
+        "  admin@bbps.example.com, maker@bbps.example.com, checker@bbps.example.com, "
+        "owner1@demo-merchant.example.com, owner2@demo-merchant.example.com"
     )
 
 

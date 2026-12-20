@@ -114,7 +114,9 @@ def login(db: Session, *, email: str, password: str, captcha_token: str | None, 
     user = repo.get_user_by_email(db, email)
     if user is None:
         verify_password(_DUMMY_HASH, password)
-    valid = bool(user and user.is_active and verify_password(user.password_hash, password))
+    valid = bool(
+        user and user.is_active and user.user_type == "ADMIN" and verify_password(user.password_hash, password)
+    )
 
     if not valid:
         repo.add_login_attempt(db, email=email, user_id=user.id if user else None, success=False, ip=ctx.ip)

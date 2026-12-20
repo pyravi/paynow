@@ -18,6 +18,7 @@ import { Field, Input } from "@/components/ui/form";
 import { ProfileFields, blankProfile } from "@/features/merchants/profile-fields";
 import { StatusPanel } from "@/features/merchants/status-panel";
 import { AuditTable } from "@/features/merchants/audit-table";
+import { MerchantKycPanel } from "@/features/kyc/merchant-kyc-panel";
 import type { AuditLog, Merchant, Page } from "@/types/api";
 
 function EditForm({ merchant, onDone }: { merchant: Merchant; onDone: () => void }) {
@@ -150,6 +151,13 @@ export default function MerchantDetailPage() {
         </Card>
         {can(me, "merchants:status") && <StatusPanel merchant={m} />}
       </div>
+
+      {can(me, "kyc:review") && (
+        <MerchantKycPanel
+          merchantId={m.id}
+          canSubmitForMerchant={can(me, "kyc:submit_for_merchant")}
+        />
+      )}
 
       {can(me, "audit:read") && (
         <Card>

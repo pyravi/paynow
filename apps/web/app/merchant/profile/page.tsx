@@ -8,6 +8,7 @@ import { api } from "@/lib/api";
 import { can, useMe } from "@/hooks/use-auth";
 import { profileSchema, type ProfileValues } from "@/lib/schemas";
 import { clean } from "@/lib/utils";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/badge";
@@ -44,7 +45,7 @@ export default function MerchantProfilePage() {
     <div className="mx-auto max-w-3xl space-y-5">
       <div>
         <h1 className="text-2xl font-semibold">KYC and profile</h1>
-        <p className="text-sm text-muted-foreground">Identity verification (PAN and bank account) arrives in a later sprint.</p>
+        <p className="text-sm text-muted-foreground">Manage your business profile and submit identity documents for review.</p>
       </div>
       {error && <p className="text-sm text-destructive">{error.message}</p>}
       {m && (
@@ -60,6 +61,17 @@ export default function MerchantProfilePage() {
               <div><span className="text-muted-foreground">Mobile</span><div>{m.mobile}</div></div>
               <div><span className="text-muted-foreground">Status</span><div className="mt-0.5"><StatusBadge status={m.status} /></div></div>
               <p className="text-xs text-muted-foreground sm:col-span-2">To change legal details, contact support.</p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Identity verification</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">Submit your PAN and business evidence, then track the review status.</p>
+              <Link href="/merchant/kyc" className="mt-3 inline-block text-sm font-medium text-primary">
+                Open KYC submission
+              </Link>
             </CardContent>
           </Card>
           <Card>
