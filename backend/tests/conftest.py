@@ -137,6 +137,7 @@ def merchant_payload(n: int = 1, **over: object) -> dict[str, object]:
         "owner": {
             "full_name": "Owner Person",
             "email": f"owner{n}@m.example.com",
+            "mobile": f"98765010{n:02d}",
             "password": PASSWORD,
         },
     }

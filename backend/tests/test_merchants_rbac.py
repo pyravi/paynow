@@ -34,7 +34,15 @@ def test_failed_registration_rolls_back_everything(make_client, staff, db):
     # new merchant email, but the owner email already exists -> owner insert fails after merchant insert
     r = c.post(
         "/api/v1/admin/merchants",
-        json=merchant_payload(2, owner={"full_name": "Dup", "email": "owner1@m.example.com", "password": PASSWORD}),
+        json=merchant_payload(
+            2,
+            owner={
+                "full_name": "Dup",
+                "email": "owner1@m.example.com",
+                "mobile": "9876501001",
+                "password": PASSWORD,
+            },
+        ),
     )
     assert r.status_code == 409
     assert db.execute(text("SELECT count(*) FROM merchants")).scalar() == 1
@@ -44,7 +52,10 @@ def test_failed_registration_rolls_back_everything(make_client, staff, db):
 def test_validation_rules(make_client, staff):
     c = make_client(staff["maker"])
     assert c.post("/api/v1/admin/merchants", json=merchant_payload(1, mobile="12345")).status_code == 422
-    weak = merchant_payload(1, owner={"full_name": "X Y", "email": "o@m.example.com", "password": "short"})
+    weak = merchant_payload(
+        1,
+        owner={"full_name": "X Y", "email": "o@m.example.com", "mobile": "9876501001", "password": "short"},
+    )
     assert c.post("/api/v1/admin/merchants", json=weak).status_code == 422
 
 
@@ -133,6 +144,9 @@ def test_owner_without_password_signs_in_by_mobile_otp(make_client, staff, setti
     assert ok.status_code == 200 and c.get("/api/v1/auth/me").json()["user_type"] == "MERCHANT"
 
 
-def test_owner_needs_mobile_when_no_password(make_client, staff):
-    body = merchant_payload(8, owner={"full_name": "No Mobile", "email": "nm8@m.example.com"})
+def test_owner_needs_mobile_even_with_password(make_client, staff):
+    body = merchant_payload(
+        8,
+        owner={"full_name": "No Mobile", "email": "nm8@m.example.com", "password": PASSWORD},
+    )
     assert make_client(staff["maker"]).post("/api/v1/admin/merchants", json=body).status_code == 422

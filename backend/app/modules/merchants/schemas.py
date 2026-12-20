@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 
 Mobile = Annotated[str, StringConstraints(pattern=r"^[6-9]\d{9}$")]
 Pincode = Annotated[str, StringConstraints(pattern=r"^\d{6}$")]
@@ -25,16 +25,9 @@ class ProfileOut(ProfileIn):
 class OwnerIn(BaseModel):
     full_name: Name
     email: EmailStr
-    mobile: Mobile | None = None
-    # Optional. Owners normally sign in with a mobile OTP, so operators should NOT invent passwords.
-    # When omitted, an unguessable password nobody knows is stored and a mobile number is required.
+    mobile: Mobile
+    # Optional for legacy payloads; merchant owners authenticate through mobile OTP.
     password: str | None = Field(default=None, min_length=12, max_length=128)
-
-    @model_validator(mode="after")
-    def _mobile_needed_without_password(self) -> "OwnerIn":
-        if self.password is None and self.mobile is None:
-            raise ValueError("Owner mobile is required so the owner can sign in with an OTP")
-        return self
 
 
 class MerchantCreate(BaseModel):
