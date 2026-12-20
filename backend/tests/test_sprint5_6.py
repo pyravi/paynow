@@ -158,7 +158,7 @@ def test_uncertain_payment_stays_held_until_signed_webhook(
             del payment_id, biller_code, customer_reference, bill_reference, amount_paise
             raise ProviderTimeout
 
-    monkeypatch.setattr(bbps_service, "get_provider", TimeoutProvider)
+    monkeypatch.setattr(bbps_service, "get_provider", lambda _: TimeoutProvider())
     bill = fetch_bill(owner)
     response = owner.post(
         "/api/v1/merchant/bbps/payments",

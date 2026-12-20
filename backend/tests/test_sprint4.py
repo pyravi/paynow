@@ -77,6 +77,11 @@ def test_kyc_and_maker_checker_funding_credit(make_client, staff, settings, tmp_
     assert request_response.status_code == 201, request_response.text
     funding = request_response.json()
     assert funding["amount_paise"] == 10_050 and funding["utr"] == "BANKREF123456"
+    evidence = owner.post(
+        f"/api/v1/merchant/funding-requests/{funding['id']}/evidence",
+        files={"file": ("receipt.pdf", b"%PDF-1.4\nPayment receipt", "application/pdf")},
+    )
+    assert evidence.status_code == 201, evidence.text
 
     maker = make_client(staff["admin"])
     csv_content = b"transaction_date,amount,utr,description\n2026-12-20,100.50,BANKREF123456,Merchant transfer\n"

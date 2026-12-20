@@ -47,7 +47,7 @@ def test_staff_role_cannot_edit_profile(make_client, staff, db):
         db,
         email="staff1@m.example.com",
         full_name="Staff One",
-        mobile=None,
+        mobile="9876502001",
         password=PASSWORD,
         user_type="MERCHANT",
         role_codes=["MERCHANT_STAFF"],
