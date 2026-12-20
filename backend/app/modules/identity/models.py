@@ -8,6 +8,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     String,
     Table,
     Uuid,
@@ -56,6 +57,8 @@ class User(TimestampMixin, Base):
     __table_args__ = (
         CheckConstraint("user_type IN ('ADMIN','MERCHANT')", name="user_type_valid"),
         Index("uq_users_email_lower", text("lower(email)"), unique=True),
+        # A mobile number identifies at most one user, because OTP sign-in looks users up by mobile.
+        Index("uq_users_mobile", "mobile", unique=True, postgresql_where=text("mobile IS NOT NULL")),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
@@ -90,5 +93,27 @@ class LoginAttempt(Base):
     email: Mapped[str] = mapped_column(String(320))
     user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("users.id", ondelete="SET NULL"))
     success: Mapped[bool] = mapped_column(Boolean)
+    ip: Mapped[str | None] = mapped_column(String(45))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AuthChallenge(Base):
+    """A short-lived, single-use challenge for mobile OTP sign-in."""
+
+    __tablename__ = "auth_challenges"
+    __table_args__ = (
+        CheckConstraint("kind = 'OTP_LOGIN'", name="kind_valid"),
+        Index("ix_auth_challenges_mobile_created", "mobile", "created_at"),
+        Index("ix_auth_challenges_ip_created", "ip", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    kind: Mapped[str] = mapped_column(String(20))
+    user_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("users.id", ondelete="CASCADE"))
+    mobile: Mapped[str | None] = mapped_column(String(15))
+    code_hash: Mapped[str | None] = mapped_column(String(64))
+    attempts: Mapped[int] = mapped_column(Integer, server_default=text("0"), default=0)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     ip: Mapped[str | None] = mapped_column(String(45))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

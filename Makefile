@@ -3,6 +3,7 @@
 up:        ## build and start everything, then migrate and seed
 	docker compose up --build -d
 	docker compose exec backend alembic upgrade head
+	docker compose exec backend python -m app.db.bootstrap
 	docker compose exec backend python -m app.db.seed
 
 down:

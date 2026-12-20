@@ -36,6 +36,11 @@ class TooManyAttempts(AppError):
     code = "too_many_attempts"
 
 
+class CaptchaFailed(AppError):
+    status_code = 400
+    code = "captcha_failed"
+
+
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def _app_error(_: Request, exc: AppError) -> JSONResponse:
@@ -43,3 +48,18 @@ def register_error_handlers(app: FastAPI) -> None:
             status_code=exc.status_code,
             content={"error": {"code": exc.code, "message": exc.message}},
         )
+
+
+class InsufficientFunds(AppError):
+    status_code = 409
+    code = "insufficient_funds"
+
+
+class IdempotencyConflict(AppError):
+    status_code = 409
+    code = "idempotency_conflict"
+
+
+class LedgerError(AppError):
+    status_code = 400
+    code = "ledger_error"

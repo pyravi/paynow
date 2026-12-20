@@ -12,6 +12,7 @@ from app.db.session import SessionLocal
 from app.modules.identity import repository as identity_repo
 from app.modules.identity import service as identity
 from app.modules.identity.models import Permission, Role
+from app.modules.ledger import service as ledger
 from app.modules.merchants import service as merchants
 from app.modules.merchants.schemas import MerchantCreate, OwnerIn, ProfileIn, StatusChange
 
@@ -21,16 +22,33 @@ PERMISSIONS = {
     "merchants:update": "Edit merchant details",
     "merchants:status": "Activate, suspend or close merchants (checker action)",
     "audit:read": "View audit logs",
+    "ledger:read": "View ledger accounts, transactions and balances",
+    "ledger:read_own": "View own wallet balance and statement",
     "profile:read_own": "View own merchant profile",
     "profile:update_own": "Edit own merchant profile",
 }
 
 ROLES: dict[str, tuple[str, str, list[str]]] = {
-    "SUPER_ADMIN": ("Super Admin", "ADMIN", list(PERMISSIONS)[:5]),
-    "OPS_MAKER": ("Operations Maker", "ADMIN", ["merchants:read", "merchants:create", "merchants:update"]),
-    "OPS_CHECKER": ("Operations Checker", "ADMIN", ["merchants:read", "merchants:status", "audit:read"]),
-    "MERCHANT_OWNER": ("Merchant Owner", "MERCHANT", ["profile:read_own", "profile:update_own"]),
-    "MERCHANT_STAFF": ("Merchant Staff", "MERCHANT", ["profile:read_own"]),
+    "SUPER_ADMIN": (
+        "Super Admin",
+        "ADMIN",
+        [
+            "merchants:read",
+            "merchants:create",
+            "merchants:update",
+            "merchants:status",
+            "audit:read",
+            "ledger:read",
+        ],
+    ),
+    "OPS_MAKER": (
+        "Operations Maker",
+        "ADMIN",
+        ["merchants:read", "merchants:create", "merchants:update", "ledger:read"],
+    ),
+    "OPS_CHECKER": ("Operations Checker", "ADMIN", ["merchants:read", "merchants:status", "audit:read", "ledger:read"]),
+    "MERCHANT_OWNER": ("Merchant Owner", "MERCHANT", ["profile:read_own", "profile:update_own", "ledger:read_own"]),
+    "MERCHANT_STAFF": ("Merchant Staff", "MERCHANT", ["profile:read_own", "ledger:read_own"]),
 }
 
 SYSTEM_CTX = RequestContext(request_id="seed")
@@ -65,6 +83,52 @@ def ensure_user(db: Session, *, email: str, full_name: str, password: str, role:
     return user
 
 
+def _demo_balances(db: Session) -> None:
+    """Development only: give active demo merchants some wallet money so the ledger screens have data."""
+    clearing = ledger.system_account(db, "SYS:FUNDING_CLEARING")
+    for email, rupees in [
+        ("contact1@demo-merchant.example.com", 25_000),
+        ("contact2@demo-merchant.example.com", 8_500),
+    ]:
+        from sqlalchemy import select as _select
+
+        from app.modules.merchants.models import Merchant
+
+        merchant = db.scalar(_select(Merchant).where(Merchant.email == email))
+        if merchant is None:
+            continue
+        wallet = ledger.ensure_merchant_account(db, merchant.id)
+        ledger.post_transaction(
+            db,
+            kind="DEV_SEED_CREDIT",
+            idempotency_key=f"dev-seed:{merchant.id}",
+            reference_type="DEV_SEED",
+            reference_id=merchant.code,
+            description="Development demo balance",
+            lines=[ledger.debit(clearing.id, rupees * 100), ledger.credit(wallet.id, rupees * 100)],
+        )
+        if rupees == 25_000:  # demo activity: one completed payment and one payment still in flight
+            provider = ledger.system_account(db, "SYS:PROVIDER_PAYABLE")
+            ledger.post_transaction(
+                db,
+                kind="BILL_PAYMENT",
+                idempotency_key=f"dev-seed-pay:{merchant.id}",
+                reference_type="DEV_SEED",
+                reference_id="DEMO-BILL-1",
+                description="Demo electricity bill payment",
+                lines=[ledger.debit(wallet.id, 1_240_00), ledger.credit(provider.id, 1_240_00)],
+            )
+            ledger.reserve(
+                db,
+                account_id=wallet.id,
+                amount_paise=500_00,
+                idempotency_key=f"dev-seed-hold:{merchant.id}",
+                reference_type="DEV_SEED",
+                reference_id="DEMO-BILL-2",
+            )
+    db.commit()
+
+
 def main() -> None:
     settings = get_settings()
     if settings.is_production:
@@ -72,6 +136,7 @@ def main() -> None:
     pwd = settings.seed_admin_password
     with SessionLocal() as db:
         seed_rbac(db)
+        ledger.ensure_system_accounts(db)
         admin = ensure_user(
             db, email="admin@bbps.example.com", full_name="Dev Super Admin", password=pwd, role="SUPER_ADMIN"
         )
@@ -124,13 +189,15 @@ def main() -> None:
                     email=email.replace("owner", "contact"),
                     mobile=mobile,
                     profile=ProfileIn(contact_person=owner, city=city, pincode=pin),
-                    owner=OwnerIn(full_name=owner, email=email, password=pwd),
+                    owner=OwnerIn(full_name=owner, email=email, password=pwd, mobile=mobile),
                 ),
             )
             if activate:
                 merchants.change_status(
                     db, actor=admin, merchant_id=m.id, data=StatusChange(status="ACTIVE"), ctx=SYSTEM_CTX
                 )
+    with SessionLocal() as db:
+        _demo_balances(db)
     print("Seed complete. Dev logins (password from SEED_ADMIN_PASSWORD):")
     print(
         "  admin@bbps.example.com, maker@bbps.example.com, checker@bbps.example.com, owner1@demo-merchant.example.com"

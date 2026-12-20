@@ -26,7 +26,7 @@ export default function NewMerchantPage() {
     formState: { errors, isSubmitting },
   } = useForm<MerchantCreateValues>({
     resolver: zodResolver(merchantCreateSchema),
-    defaultValues: { legal_name: "", trade_name: "", email: "", mobile: "", profile: blankProfile(), owner: { full_name: "", email: "", password: "" } },
+    defaultValues: { legal_name: "", trade_name: "", email: "", mobile: "", profile: blankProfile(), owner: { full_name: "", email: "", mobile: "" } },
   });
 
   if (me && !can(me, "merchants:create")) {
@@ -93,11 +93,9 @@ export default function NewMerchantPage() {
           <Field label="Owner email *" error={errors.owner?.email?.message}>
             <Input type="email" autoComplete="off" {...register("owner.email")} />
           </Field>
-          <div className="sm:col-span-2">
-            <Field label="Initial password *" error={errors.owner?.password?.message} hint="Interim until OTP sign-in ships. Share it securely and never by chat or email.">
-              <Input type="password" autoComplete="new-password" {...register("owner.password")} />
-            </Field>
-          </div>
+          <Field label="Owner mobile *" error={errors.owner?.mobile?.message} hint="The owner signs in with a one-time code sent to this number. No password is created.">
+            <Input inputMode="numeric" maxLength={10} autoComplete="off" {...register("owner.mobile")} />
+          </Field>
         </CardContent>
       </Card>
 

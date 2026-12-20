@@ -113,3 +113,26 @@ def test_stats(make_client, staff):
     c = make_client(staff["admin"])
     create(make_client(staff["maker"]), 1)
     assert c.get("/api/v1/admin/merchants/stats").json() == {"total": 1, "by_status": {"PENDING": 1}}
+
+
+def test_owner_without_password_signs_in_by_mobile_otp(make_client, staff, settings):
+    settings(otp_dev_echo=True)
+    body = merchant_payload(7, owner={"full_name": "Otp Owner", "email": "otp7@m.example.com", "mobile": "9876511117"})
+    r = make_client(staff["maker"]).post("/api/v1/admin/merchants", json=body)
+    assert r.status_code == 201, r.text
+    c = make_client()
+    # nobody knows a password, so password sign-in cannot work
+    assert (
+        c.post("/api/v1/auth/login", json={"email": "otp7@m.example.com", "password": "anything-at-all-1"}).status_code
+        == 401
+    )
+    req = c.post("/api/v1/auth/otp/request", json={"mobile": "9876511117"})
+    assert req.status_code == 200, req.text
+    code = req.json()["dev_otp"]
+    ok = c.post("/api/v1/auth/otp/verify", json={"challenge_id": req.json()["challenge_id"], "code": code})
+    assert ok.status_code == 200 and c.get("/api/v1/auth/me").json()["user_type"] == "MERCHANT"
+
+
+def test_owner_needs_mobile_when_no_password(make_client, staff):
+    body = merchant_payload(8, owner={"full_name": "No Mobile", "email": "nm8@m.example.com"})
+    assert make_client(staff["maker"]).post("/api/v1/admin/merchants", json=body).status_code == 422

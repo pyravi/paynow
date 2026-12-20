@@ -1,5 +1,5 @@
-import { LoginForm } from "@/components/login-form";
+import { LoginFlow } from "@/features/auth/login-flow";
 
 export default function CmsLoginPage() {
-  return <LoginForm superAdminOnly />;
+  return <LoginFlow superAdminOnly />;
 }

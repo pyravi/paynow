@@ -13,3 +13,8 @@ export function formatDate(iso: string) {
 export function clean<T extends Record<string, unknown>>(obj: T): Partial<T> {
   return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== "" && v !== undefined)) as Partial<T>;
 }
+
+/** Money is carried as integer paise end to end; only display converts to rupees. */
+export function formatPaise(paise: number) {
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(paise / 100);
+}

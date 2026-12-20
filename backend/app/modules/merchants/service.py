@@ -1,3 +1,4 @@
+import secrets
 import uuid
 from typing import Any
 
@@ -10,6 +11,7 @@ from app.core.time import utcnow
 from app.modules.audit import service as audit
 from app.modules.identity import service as identity
 from app.modules.identity.models import User
+from app.modules.ledger import service as ledger
 from app.modules.merchants import repository as repo
 from app.modules.merchants.models import Merchant, MerchantProfile, MerchantUser
 from app.modules.merchants.schemas import (
@@ -77,11 +79,12 @@ def create_merchant(db: Session, *, actor: User, data: MerchantCreate, ctx: Requ
             email=str(data.owner.email),
             full_name=data.owner.full_name,
             mobile=data.owner.mobile,
-            password=data.owner.password,
+            password=data.owner.password or secrets.token_urlsafe(32),
             user_type="MERCHANT",
             role_codes=["MERCHANT_OWNER"],
         )
         db.add(MerchantUser(merchant_id=merchant.id, user_id=owner.id, member_role="OWNER"))
+        ledger.ensure_merchant_account(db, merchant.id)
         audit.record(
             db,
             action="merchant.created",
@@ -96,7 +99,7 @@ def create_merchant(db: Session, *, actor: User, data: MerchantCreate, ctx: Requ
         db.commit()
     except IntegrityError as exc:
         db.rollback()  # merchant row, owner user and audit row are all discarded together
-        raise Conflict("A merchant or user with this email already exists") from exc
+        raise Conflict("A merchant or user with this email or mobile already exists") from exc
     return merchant
 
 

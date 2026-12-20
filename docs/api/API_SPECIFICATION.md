@@ -16,6 +16,13 @@ Errors: `{ "error": { "code": "...", "message": "..." } }`; validation errors us
 | POST | /api/v1/admin/merchants | merchants:create | Register merchant and owner login (starts PENDING) |
 | PATCH | /api/v1/admin/merchants/{id} | merchants:update | Edit details |
 | POST | /api/v1/admin/merchants/{id}/status | merchants:status | Activate, suspend or close (reason required for suspend/close) |
+| GET | /api/v1/auth/config | public | Captcha and OTP settings the login screen needs (never secrets) |
+| POST | /api/v1/auth/otp/request, /otp/verify | public + captcha | Merchant mobile OTP sign-in |
+| GET | /api/v1/merchant/ledger/balance | ledger:read_own | Own posted, reserved and available balance (integer paise) |
+| GET | /api/v1/merchant/ledger/statement | ledger:read_own | Own entries with running balance; no account id is accepted |
+| GET | /api/v1/admin/ledger/accounts | ledger:read | System and merchant accounts with balances |
+| GET | /api/v1/admin/ledger/transactions, /transactions/{id} | ledger:read | Postings with their entries |
+| GET | /api/v1/admin/ledger/integrity | ledger:read | Debits = credits, and stored balances = recomputed from entries |
 | GET | /api/v1/admin/audit-logs | audit:read | Filter by `entity_type`, `action`, `merchant_id` |
 | GET | /api/v1/merchants/{id} | merchants:read or own merchant | Tenant-scoped read |
 | GET/PATCH | /api/v1/merchant/profile | profile:read_own / profile:update_own | Own contact and address |

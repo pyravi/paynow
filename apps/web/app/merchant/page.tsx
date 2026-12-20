@@ -7,7 +7,8 @@ import { useMe } from "@/hooks/use-auth";
 import { Card, CardContent } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/badge";
 import { merchantNav } from "@/lib/nav";
-import type { Merchant } from "@/types/api";
+import { formatPaise } from "@/lib/utils";
+import type { Balance, Merchant } from "@/types/api";
 
 const banner: Record<string, string> = {
   PENDING: "Your account is awaiting activation by our operations team. You will be able to transact once it is active.",
@@ -18,6 +19,7 @@ const banner: Record<string, string> = {
 export default function MerchantDashboard() {
   const { data: me } = useMe();
   const { data: m, error } = useQuery({ queryKey: ["my-merchant"], queryFn: () => api<Merchant>("/merchant/profile") });
+  const { data: bal } = useQuery({ queryKey: ["my-balance"], queryFn: () => api<Balance>("/merchant/ledger/balance") });
   const planned = merchantNav.filter((n) => !n.href);
 
   return (
@@ -34,6 +36,15 @@ export default function MerchantDashboard() {
       {m && banner[m.status] && (
         <p className="rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-sm">{banner[m.status]}</p>
       )}
+      <Card>
+        <CardContent>
+          <div className="text-sm text-muted-foreground">Available balance</div>
+          <div className="mt-1 text-3xl font-semibold text-primary">{bal ? formatPaise(bal.available_paise) : "-"}</div>
+          <Link href="/merchant/ledger" className="mt-2 inline-block text-sm font-medium text-primary">
+            View ledger statement
+          </Link>
+        </CardContent>
+      </Card>
       <Card>
         <CardContent>
           <h2 className="font-semibold">Complete your profile</h2>

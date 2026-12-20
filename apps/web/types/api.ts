@@ -57,3 +57,86 @@ export interface AuditLog {
   after: Record<string, unknown> | null;
   meta: Record<string, unknown> | null;
 }
+
+export interface LoginResult {
+  status: "ok";
+  user: Me;
+}
+
+export interface PublicConfig {
+  otp_login_enabled: boolean;
+  otp_dev_echo: boolean;
+  captcha: { provider: "none" | "mock" | "turnstile" | "hcaptcha" | "recaptcha"; site_key: string };
+}
+
+export interface OtpIssued {
+  challenge_id: string;
+  expires_in: number;
+  resend_after: number;
+  dev_otp: string | null;
+}
+
+export interface Balance {
+  posted_paise: number;
+  reserved_paise: number;
+  available_paise: number;
+}
+
+export interface StatementRow {
+  entry_id: number;
+  transaction_id: string;
+  posted_at: string;
+  kind: string;
+  description: string;
+  reference_type: string | null;
+  reference_id: string | null;
+  direction: "DEBIT" | "CREDIT";
+  amount_paise: number;
+  balance_after_paise: number;
+}
+
+export interface StatementPage extends Page<StatementRow> {
+  balance: Balance;
+}
+
+export interface LedgerAccount extends Balance {
+  id: string;
+  code: string;
+  name: string;
+  account_type: string;
+  owner_type: "SYSTEM" | "MERCHANT";
+  merchant_id: string | null;
+  merchant_code: string | null;
+  allow_negative: boolean;
+}
+
+export interface LedgerEntry {
+  id: number;
+  account_id: string;
+  account_code: string;
+  account_name: string;
+  direction: "DEBIT" | "CREDIT";
+  amount_paise: number;
+  balance_after_paise: number;
+}
+
+export interface LedgerTransaction {
+  id: string;
+  kind: string;
+  description: string;
+  reference_type: string | null;
+  reference_id: string | null;
+  posted_at: string;
+  reverses_transaction_id: string | null;
+  entries: LedgerEntry[];
+}
+
+export interface Integrity {
+  transactions: number;
+  entries: number;
+  total_debits_paise: number;
+  total_credits_paise: number;
+  balanced: boolean;
+  accounts_checked: number;
+  projection_mismatches: number;
+}

@@ -4,7 +4,7 @@ from datetime import datetime
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.modules.identity.models import LoginAttempt, Role, User, UserSession
+from app.modules.identity.models import AuthChallenge, LoginAttempt, Role, User, UserSession
 
 
 def get_user(db: Session, user_id: uuid.UUID) -> User | None:
@@ -52,3 +52,35 @@ def add_session(db: Session, session: UserSession) -> None:
 
 def get_session_by_hash(db: Session, token_hash: str) -> UserSession | None:
     return db.scalar(select(UserSession).where(UserSession.token_hash == token_hash))
+
+
+# ---- Sprint 2: challenges, mobile lookup, user listing ---------------------------------------
+
+
+def get_user_by_mobile(db: Session, mobile: str) -> User | None:
+    return db.scalar(select(User).where(User.mobile == mobile))
+
+
+def get_challenge_for_update(db: Session, challenge_id: uuid.UUID) -> AuthChallenge | None:
+    return db.scalar(select(AuthChallenge).where(AuthChallenge.id == challenge_id).with_for_update())
+
+
+def last_challenge_at(db: Session, *, kind: str, mobile: str) -> datetime | None:
+    return db.scalar(
+        select(func.max(AuthChallenge.created_at)).where(AuthChallenge.kind == kind, AuthChallenge.mobile == mobile)
+    )
+
+
+def count_challenges_since(
+    db: Session, *, kind: str, since: datetime, mobile: str | None = None, ip: str | None = None
+) -> int:
+    stmt = (
+        select(func.count())
+        .select_from(AuthChallenge)
+        .where(AuthChallenge.kind == kind, AuthChallenge.created_at > since)
+    )
+    if mobile is not None:
+        stmt = stmt.where(AuthChallenge.mobile == mobile)
+    if ip is not None:
+        stmt = stmt.where(AuthChallenge.ip == ip)
+    return db.scalar(stmt) or 0

@@ -5,6 +5,10 @@ os.environ["DATABASE_URL"] = os.environ.get(
     "TEST_DATABASE_URL", "postgresql+psycopg://bbps:bbps@localhost:5432/bbps_test"
 )
 os.environ["APP_ENV"] = "test"
+# Captcha and OTP settings are enabled selectively by tests.
+os.environ["CAPTCHA_PROVIDER"] = "none"
+os.environ["OTP_LOGIN_ENABLED"] = "true"
+os.environ["OTP_DEV_ECHO"] = "true"
 
 from collections.abc import Callable, Iterator  # noqa: E402
 
@@ -36,10 +40,35 @@ def _migrated_database() -> Iterator[None]:
 
 
 @pytest.fixture(autouse=True)
+def _system_accounts() -> Iterator[None]:
+    """System ledger accounts are reference data; the per-test cleanup wipes them, so recreate them."""
+    from app.modules.ledger.service import ensure_system_accounts
+
+    with SessionLocal() as session:
+        ensure_system_accounts(session)
+        session.commit()
+    yield
+
+
+@pytest.fixture(autouse=True)
 def _clean_data() -> Iterator[None]:
     yield
     with engine.begin() as conn:
-        conn.execute(text("TRUNCATE users, audit_logs RESTART IDENTITY CASCADE"))
+        conn.execute(text("TRUNCATE users, audit_logs, ledger_transactions, ledger_accounts RESTART IDENTITY CASCADE"))
+
+
+@pytest.fixture
+def settings(monkeypatch: pytest.MonkeyPatch):  # type: ignore[no-untyped-def]
+    """Change configuration for one test (restored afterwards), like editing the settings file."""
+    from app.core.config import get_settings
+
+    live = get_settings()
+
+    def apply(**changes: object) -> None:
+        for key, value in changes.items():
+            monkeypatch.setattr(live, key, value)
+
+    return apply
 
 
 @pytest.fixture
